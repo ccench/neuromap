@@ -76,11 +76,11 @@ def test_upload_wrong_provider_and_bad_file(logged):
     assert "Похоже, это выгрузка ChatGPT" in text(r)
     r = logged.post(
         "/sources/claude/upload",
-        data={"file": (BytesIO(b"hello"), "x.txt")},
+        data={"file": (BytesIO(b"hello"), "x.pdf")},
         content_type="multipart/form-data",
         follow_redirects=True,
     )
-    assert "только файлы .zip и .json" in text(r)
+    assert "только файлы .zip, .json и .txt" in text(r)
     assert logged.post("/sources/unknown/upload").status_code == 404
 
 
@@ -93,6 +93,16 @@ def test_upload_too_large(app, logged):
         follow_redirects=True,
     )
     assert "больше 50 МБ" in text(r)
+
+
+def test_deepseek_txt_import_and_reupload(logged):
+    assert "добавлено 1" in text(upload(logged, "deepseek", "Маршрут_по_Казани_на_выходные.txt"))
+    assert "без изменений 1" in text(
+        upload(logged, "deepseek", "Маршрут_по_Казани_на_выходные.txt")
+    )
+    g = logged.get("/api/graph/deepseek").get_json()
+    [chat] = [n for n in g["nodes"] if n["data"]["kind"] == "chat"]
+    assert chat["data"]["label"] == "Маршрут по Казани на выходные"
 
 
 def test_deepseek_and_claude_import(logged):
@@ -150,3 +160,81 @@ def test_csrf_enforced():
         )
         assert r.status_code == 400
         db.drop_all()
+
+
+def test_generated_file_content_api(client):
+    register(client, "alice")
+    upload(client, "claude", "claude_export.zip")
+    g = client.get("/api/graph/claude").get_json()
+    gen = [
+        n["data"]
+        for n in g["nodes"]
+        if n["data"]["kind"] == "file" and n["data"]["origin"] == "assistant"
+    ]
+    assert gen and all(d["content_ids"] for d in gen)
+    fid = gen[0]["content_ids"][0]
+    f = client.get(f"/api/file/{fid}").get_json()
+    assert f["origin"] == "assistant" and f["content"] and f["chat_title"]
+    card = client.get(f"/api/chat/{f['chat_id']}").get_json()
+    assert any(x["origin"] == "assistant" and x["has_content"] for x in card["files"])
+    user_file = db.session.scalar(db.select(Attachment.id).where(Attachment.origin == "user"))
+    assert client.get(f"/api/file/{user_file}").status_code == 404  # содержимого нет
+    client.post("/logout")
+    register(client, "bob")
+    assert client.get(f"/api/file/{fid}").status_code == 404  # чужой файл
+
+
+def test_reupload_detects_new_files(logged):
+    import json
+    from io import BytesIO
+
+    conv = {
+        "title": "T",
+        "id": "x1",
+        "updated_at": "2026-12-01T10:00:00Z",
+        "messages": [{"role": "user", "content": "q"}, {"role": "assistant", "content": "a"}],
+    }
+
+    def send(doc):
+        payload = BytesIO(json.dumps([doc]).encode())
+        return logged.post(
+            "/sources/deepseek/upload",
+            data={"file": (payload, "d.json")},
+            content_type="multipart/form-data",
+            follow_redirects=True,
+        )
+
+    send(conv)
+    conv["messages"][1]["files"] = [{"name": "result.csv"}]
+    assert "обновлено 1" in text(send(conv))
+
+
+def test_reupload_removes_empty_chats(logged, app):
+    from neuromap.services import get_or_create_source
+
+    src = get_or_create_source(db.session.scalar(db.select(User.id)), "claude")
+    db.session.add(Conversation(source=src, external_id="empty", title="Без названия"))
+    db.session.commit()
+    upload(logged, "claude", "claude_export.zip")
+    titles = db.session.scalars(db.select(Conversation.title)).all()
+    assert "Без названия" not in titles and len(titles) == 30
+
+
+def test_tree_api_subtopics_and_counts(logged):
+    upload(logged, "chatgpt", "chatgpt_export.zip")
+    t = logged.get("/api/tree/chatgpt").get_json()
+    assert t["provider"]["count"] == 39
+    assert sum(x["count"] for x in t["topics"]) == 39
+    with_subs = [x for x in t["topics"] if x["subtopics"]]
+    assert with_subs  # крупные темы делятся на подтемы
+    for x in with_subs:
+        assert sum(s["count"] for s in x["subtopics"]) == x["count"]
+        parent_words = set(x["label"].split(" · "))
+        for s in x["subtopics"]:
+            assert not parent_words & set(s["label"].split(" · "))  # без слов родительской темы
+            assert all({"prompts", "files", "title"} <= set(c) for c in s["chats"])
+    assert db.session.scalar(
+        db.select(db.func.count(Topic.id)).where(Topic.parent_id.is_(None))
+    ) == len(t["topics"])
+    assert logged.get("/api/tree/chatgpt?from=bad").status_code == 400
+    assert logged.get("/api/tree/claude").status_code == 404

@@ -23,15 +23,17 @@
 | F6 DeepSeek / универсальный | test_generic_deepseek_api_shape_and_hash_id, test_generic_skips_empty_chats, test_deepseek_and_claude_import |
 | F7 Повторная загрузка | test_upload_sources_and_reupload_without_duplicates |
 | F8 Темы | test_cluster_edge_cases, test_cluster_separates_obvious_topics, test_cluster_is_deterministic |
-| F9 Граф | test_graph_by_topic_shared_file_links_chats, test_graph_by_month_and_date_filter, test_layouts_search_and_filters (system) |
-| F10 Карточка узла | test_graph_api_and_chat_card, test_upload_and_graph_main_scenario (system) |
+| F9 Граф | test_graph_by_topic_shared_file_links_chats, test_graph_by_month_and_date_filter, test_layouts_search_and_filters (system), test_scheme_steps_without_overlaps (system: все шаги схемы, карточки не пересекаются), test_tree_api_subtopics_and_counts, test_labels_never_overlap (system: ни одна пара подписей не пересекается — общий вид, три развёрнутых чата, отдаление, приближение, хронология) |
+| F10 Чат по клику | test_graph_api_and_chat_card, test_upload_and_graph_main_scenario (system: ветви по промптам, промпт, окно чтения) |
 | F11 Поиск и фильтры | test_graph_by_month_and_date_filter, test_layouts_search_and_filters (system) |
 | F12 Удаление и изоляция | test_delete_cascades, test_foreign_chat_is_404 |
+| F13 Файлы нейросети | test_claude_artifacts_create_update_and_create_file, test_chatgpt_generated_files, test_chatgpt_tool_image_without_following_answer, test_graph_separates_user_and_generated_files, test_generated_file_content_api, test_reupload_detects_new_files |
+| F14 DeepSeek .txt | test_txt_speakers_and_multiline, test_txt_without_speakers_and_cp1251, test_txt_files_in_zip_get_file_dates, test_sample_txt, test_deepseek_txt_import_and_reupload |
 
 ## Результаты
 ```
-uv run pytest            → 38 passed (SQLite и PostgreSQL 16)
-uv run pytest -m system  → 5 passed
+uv run pytest            → 55 passed (SQLite и PostgreSQL 16)
+uv run pytest -m system  → 7 passed
 ```
 **Нагрузка** (locust, 20 пользователей, 1 мин, gunicorn 2×8 потоков, PostgreSQL):
 1003 запроса, 0 ошибок, медиана 8 мс, 95% — до 15 мс (вход — около 230 мс из-за
@@ -62,6 +64,17 @@ uv run pytest -m system  → 5 passed
    Заменена собственной радиальной расстановкой; проверено по скриншотам.
 4. **Горизонтальная прокрутка на ширине 360 px.** Исправлена вёрстка; системный тест
    test_mobile_width_has_no_horizontal_scroll.
+
+5. **Повторная загрузка не замечала новые файлы в чате**, если не менялись дата и число
+   сообщений. Найдено тестом test_reupload_detects_new_files; теперь сравнивается и число файлов.
+6. **Артефакт Claude «docker-compose.yml» получал имя «docker-compose.yml.yaml».** Расширение
+   добавляется, только если его нет в названии.
+
+7. **Подписи на графе могли перекрываться** при отдалении. Размер шрифта теперь ограничен
+   расстоянием между соседними листьями; проверяется тестом test_labels_never_overlap.
+
+8. **Гонка при быстром переключении режимов:** запоздавший ответ прежнего режима подменял граф.
+   Ответы теперь нумеруются, устаревшие отбрасываются (поймано системным тестом).
 
 ## Приёмочный чек-лист (заполняет человек)
 - [ ] Зарегистрироваться и войти

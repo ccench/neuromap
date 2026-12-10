@@ -102,3 +102,41 @@ def test_graph_by_month_and_date_filter():
 
 def test_month_label():
     assert month_label("2026-01") == "январь 2026"
+
+
+def test_graph_separates_user_and_generated_files():
+    topics, chats, _ = _data()
+    files = [
+        {"id": 1, "conversation_id": 10, "name": "plan.md", "size": 1, "origin": "user"},
+        {
+            "id": 2,
+            "conversation_id": 11,
+            "name": "plan.md",
+            "size": 1,
+            "origin": "assistant",
+            "has_content": True,
+        },
+        {
+            "id": 3,
+            "conversation_id": 10,
+            "name": "plan.md",
+            "size": 1,
+            "origin": "assistant",
+            "has_content": True,
+        },
+    ]
+    g = build_graph("claude", "Claude", topics, chats, files)
+    fnodes = {n["data"]["origin"]: n["data"] for n in g["nodes"] if n["data"]["kind"] == "file"}
+    assert set(fnodes) == {"user", "assistant"}
+    assert fnodes["assistant"]["content_ids"] == [2, 3] and fnodes["assistant"]["count"] == 2
+    assert fnodes["user"]["content_ids"] == []
+
+
+def test_graph_does_not_merge_generic_image_names():
+    topics, chats, _ = _data()
+    files = [
+        {"id": 1, "conversation_id": 10, "name": "image-0-0.jpg", "size": 1, "origin": "user"},
+        {"id": 2, "conversation_id": 11, "name": "image-0-0.jpg", "size": 1, "origin": "user"},
+    ]
+    g = build_graph("claude", "Claude", topics, chats, files)
+    assert len([n for n in g["nodes"] if n["data"]["kind"] == "file"]) == 2

@@ -1,10 +1,9 @@
-// Тема: как в системе, с ручным переключателем (запоминается в браузере).
+// Тема: тёмная чёрно-белая по умолчанию; светлая — по переключателю (запоминается).
 (function () {
   var key = "neuromap-theme";
   var saved = null;
   try { saved = localStorage.getItem(key); } catch (e) {}
-  var dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
-  document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+  document.documentElement.setAttribute("data-theme", saved === "light" ? "light" : "dark");
   document.addEventListener("DOMContentLoaded", function () {
     var btn = document.getElementById("theme-toggle");
     if (!btn) return;

@@ -61,8 +61,13 @@ def _surface_forms(texts: list[str]) -> dict[str, str]:
     return {s: c.most_common(1)[0][0] for s, c in forms.items()}
 
 
-def cluster(texts: list[str], max_topics: int = MAX_TOPICS) -> TopicResult:
-    """Делит тексты на 2–12 тем; при < 4 текстах или пустом словаре — одна тема."""
+def cluster(
+    texts: list[str], max_topics: int = MAX_TOPICS, exclude: set[str] | frozenset = frozenset()
+) -> TopicResult:
+    """Делит тексты на 2–12 тем; при < 4 текстах или пустом словаре — одна тема.
+
+    exclude — слова, которых не должно быть в подписях (для подтем: слова родительской темы).
+    """
     n = len(texts)
     if n == 0:
         return TopicResult([], [])
@@ -77,8 +82,14 @@ def cluster(texts: list[str], max_topics: int = MAX_TOPICS) -> TopicResult:
     forms = _surface_forms(texts)
 
     def label_of(weights: np.ndarray) -> list[str]:
-        top = [terms[i] for i in weights.argsort()[::-1][:3] if weights[i] > 0]
-        return [forms.get(t, t) for t in top] or ["разное"]
+        top = []
+        for i in weights.argsort()[::-1]:
+            if weights[i] <= 0 or len(top) == 3:
+                break
+            word = forms.get(terms[i], terms[i])
+            if word not in exclude:
+                top.append(word)
+        return top or ["разное"]
 
     if n < 4 or x.shape[1] < 2:
         return TopicResult([0] * n, [label_of(np.asarray(x.sum(axis=0)).ravel())])

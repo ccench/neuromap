@@ -24,7 +24,7 @@
       {% endif %}
       <form class="upload" method="post" enctype="multipart/form-data" action="{{ url_for('web.upload', provider=r.key) }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <input type="file" name="file" accept=".zip,.json" aria-label="Выгрузка {{ r.name }}" required>
+        <input type="file" name="file" accept=".zip,.json,.txt" aria-label="Выгрузка {{ r.name }}" required>
         <button class="btn {{ 'ghost' if r.src and r.stats.chats }}" type="submit">{{ 'Обновить' if r.src and r.stats.chats else 'Загрузить' }}</button>
       </form>
       {% if r.src and r.stats.chats %}

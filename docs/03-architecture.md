@@ -12,7 +12,7 @@
 ```mermaid
 flowchart LR
   B[Браузер: страницы + Cytoscape.js] -->|HTML, формы, CSRF| W[web: Flask-маршруты]
-  B -->|GET /api/graph, /api/node| W
+  B -->|GET /api/graph, /api/chat| W
   W --> A[auth: вход, регистрация, блокировка]
   W --> S[services: импорт и пересчёт тем]
   S --> I[importers: archive, chatgpt, claude, deepseek]

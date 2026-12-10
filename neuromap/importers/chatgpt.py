@@ -5,7 +5,12 @@
 
 from __future__ import annotations
 
+import json
+import re
+
 from . import Attachment, Conversation, ImportErrorRu, Message, finalize, parse_time
+
+SANDBOX = re.compile(r"sandbox:/mnt/data/([^\s)\]\"'>]+)")
 
 
 def is_chatgpt(item: dict) -> bool:
@@ -53,6 +58,48 @@ def _text(content: dict) -> tuple[str, list[Attachment]]:
     return "\n".join(t for t in texts if t), files
 
 
+def _canvas(msg: dict, docs: list[Attachment]) -> list[Attachment]:
+    """Документ Canvas: create_textdoc создаёт, update_textdoc правит последний документ."""
+    recipient = str(msg.get("recipient") or "")
+    raw = (msg.get("content") or {}).get("text") or "".join(
+        p for p in (msg.get("content") or {}).get("parts") or [] if isinstance(p, str)
+    )
+    try:
+        data = json.loads(raw)
+    except (TypeError, json.JSONDecodeError):
+        return []
+    if not isinstance(data, dict):
+        return []
+    if recipient.endswith("create_textdoc"):
+        att = Attachment(
+            str(data.get("name") or "документ Canvas"),
+            str(data.get("type") or ""),
+            0,
+            "assistant",
+            str(data.get("content") or ""),
+        )
+        docs.append(att)
+        return [att]
+    if recipient.endswith("update_textdoc") and docs:
+        att = docs[-1]
+        for upd in data.get("updates") or []:
+            if not isinstance(upd, dict):
+                continue
+            replacement = str(upd.get("replacement", ""))
+            try:
+                att.content = re.sub(
+                    str(upd.get("pattern", "")),
+                    lambda _m, r=replacement: r,
+                    att.content or "",
+                    count=0 if upd.get("multiple") else 1,
+                    flags=re.DOTALL,
+                )
+            except re.error:
+                continue
+            att.size = 0
+    return []
+
+
 def parse_chatgpt(doc: object) -> list[Conversation]:
     items = doc if isinstance(doc, list) else [doc]
     result = []
@@ -62,16 +109,28 @@ def parse_chatgpt(doc: object) -> list[Conversation]:
         ext = str(item.get("conversation_id") or item.get("id") or "")
         if not ext:
             raise ImportErrorRu("В выгрузке ChatGPT есть чат без id.")
-        messages = []
+        messages: list[Message] = []
+        pending: list[Attachment] = []  # картинки инструмента — к ближайшему ответу
+        canvas_docs: list[Attachment] = []
         for node in _branch(item["mapping"], item.get("current_node")):
             msg = node.get("message")
             if not isinstance(msg, dict):
                 continue
             role = (msg.get("author") or {}).get("role")
             meta = msg.get("metadata") or {}
+            recipient = str(msg.get("recipient") or "all")
+            if role == "tool":  # генерация картинок и т. п.: текст не нужен, файлы — да
+                _, tool_files = _text(msg.get("content") or {})
+                pending += tool_files
+                continue
+            if role == "assistant" and "canmore" in recipient:
+                pending += _canvas(msg, canvas_docs)
+                continue
             if role not in ("user", "assistant") or meta.get(
                 "is_visually_hidden_from_conversation"
             ):
+                continue
+            if role == "assistant" and recipient != "all":  # вызов инструмента (код и т. п.)
                 continue
             text, files = _text(msg.get("content") or {})
             for a in meta.get("attachments") or []:
@@ -83,9 +142,25 @@ def parse_chatgpt(doc: object) -> list[Conversation]:
                             size=int(a.get("size") or 0),
                         )
                     )
+            if role == "assistant":
+                seen = {f.name for f in files}
+                for name in SANDBOX.findall(text):
+                    if name not in seen:
+                        seen.add(name)
+                        files.append(Attachment(name, "", 0, "assistant"))
+                files = pending + files
+                pending = []
             if not text.strip() and not files:
                 continue
             messages.append(Message(role, text, parse_time(msg.get("create_time")), files))
+        if pending:  # инструмент отработал, а ответа после него нет
+            last = next((m for m in reversed(messages) if m.role == "assistant"), None)
+            if last:
+                last.attachments += pending
+            else:
+                messages.append(Message("assistant", "", None, pending))
+        if not messages:
+            continue
         result.append(
             finalize(
                 Conversation(

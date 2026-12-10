@@ -6,27 +6,38 @@
   <div class="graph-wrap">
     <div class="toolbar">
       <div class="seg" role="group" aria-label="Раскладка">
-        <button type="button" data-layout="net" aria-pressed="true">Сеть</button>
+        <button type="button" data-layout="scheme" aria-pressed="true">Схема</button>
         <button type="button" data-layout="tree" aria-pressed="false">Дерево</button>
         <button type="button" data-layout="time" aria-pressed="false">Хронология</button>
       </div>
-      <input type="search" id="q" placeholder="Поиск по чатам и файлам" aria-label="Поиск">
+      <input type="search" id="q" placeholder="Поиск по чатам, промптам, файлам" aria-label="Поиск">
       <input type="month" id="from" aria-label="С месяца"> <input type="month" id="to" aria-label="По месяц">
       <label class="chk"><input type="checkbox" id="files" checked> файлы</label>
+      <button type="button" class="btn ghost" id="collapse">Свернуть</button>
       <button type="button" class="btn ghost" id="fit">Вписать</button>
     </div>
+    <nav class="crumbs" id="crumbs" aria-label="Где вы находитесь" hidden></nav>
+    <canvas id="fans" aria-hidden="true"></canvas>
     <div id="cy" aria-label="Граф чатов"></div>
+    <canvas id="labels" aria-hidden="true"></canvas>
     <div class="legend">
-      <span class="provider">Нейросеть</span><span class="topic">Тема</span><span class="month">Месяц</span>
-      <span class="chat">Чат</span><span class="file">Файл</span>
+      <span class="provider">нейросеть</span><span class="topic">тема / месяц</span><span class="chat">чат</span>
+      <span class="prompt">промпт</span><span class="file">ваш файл</span><span class="genfile">файл нейросети</span>
     </div>
   </div>
   <aside class="panel" id="panel" aria-live="polite">
     <div class="kind">подсказка</div>
-    <h2>Нажмите на узел</h2>
-    <p class="empty">Чат — откроется карточка с датами, началом переписки и файлами. Тема или файл — подсветятся связанные чаты.</p>
+    <h2>Нажмите на тему</h2>
+    <p class="empty">Тема раскроется на подтемы, подтема — на чаты, чат — на промпты. Число в кружке — сколько там чатов или файлов. Нажмите на промпт, чтобы прочитать запрос и ответ. Колесо мыши — масштаб.</p>
   </aside>
 </div>
+<dialog id="reader" class="reader" aria-label="Чтение чата">
+  <header>
+    <div><h2 class="reader-title"></h2><div class="meta reader-meta"></div></div>
+    <button type="button" class="btn ghost reader-close">Закрыть</button>
+  </header>
+  <div class="reader-body"></div>
+</dialog>
 <script src="{{ url_for('static', filename='cytoscape.min.js') }}"></script>
 <script src="{{ url_for('static', filename='graph.js') }}"></script>
 {% endblock %}

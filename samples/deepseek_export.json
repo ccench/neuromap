@@ -1,38 +1,45 @@
 [
  {
   "chat_session": {
-   "id": "9e50aa42-ca6d-fda1-989b-c4da9b37a22b",
+   "id": "b28f41de-fb14-0bc3-304b-8590de9e3757",
    "title": "Docker compose для Flask",
-   "inserted_at": 1786935240.0,
-   "updated_at": 1786935280.0
+   "inserted_at": 1789472160.0,
+   "updated_at": 1789473040.0
   },
   "chat_messages": [
    {
     "role": "USER",
-    "content": "Docker compose для Flask. Как настроить docker compose, чтобы flask приложение ждало postgres?",
-    "inserted_at": 1786935240.0,
+    "content": "Docker compose для Flask. Как написать миграцию alembic для новой таблицы в postgres?",
+    "inserted_at": 1789472160.0,
+    "files": [
+     {
+      "file_name": "app.py",
+      "file_size": 512
+     }
+    ]
+   },
+   {
+    "role": "ASSISTANT",
+    "content": "Добавьте healthcheck для postgres и depends_on с condition service_healthy в compose.",
+    "inserted_at": 1789472200.0,
+    "files": []
+   },
+   {
+    "role": "USER",
+    "content": "Docker compose для Flask. Помоги настроить github actions: ruff, pytest и сборка docker образа.",
+    "inserted_at": 1789472580.0,
     "files": []
    },
    {
     "role": "ASSISTANT",
-    "content": "Сгенерируйте миграцию командой flask db migrate и проверьте upgrade на postgres.",
-    "inserted_at": 1786935280.0,
+    "content": "Добавьте healthcheck для postgres и depends_on с condition service_healthy в compose.",
+    "inserted_at": 1789472620.0,
     "files": []
-   }
-  ]
- },
- {
-  "chat_session": {
-   "id": "bd767e35-f5c9-b047-9c10-c5720f6b40d0",
-   "title": "Ошибка CSRF во Flask",
-   "inserted_at": 1785261000.0,
-   "updated_at": 1785261460.0
-  },
-  "chat_messages": [
+   },
    {
     "role": "USER",
-    "content": "Ошибка CSRF во Flask. Помоги настроить github actions: ruff, pytest и сборка docker образа.",
-    "inserted_at": 1785261000.0,
+    "content": "Docker compose для Flask. Помоги настроить github actions: ruff, pytest и сборка docker образа.",
+    "inserted_at": 1789473000.0,
     "files": [
      {
       "file_name": "models.py",
@@ -43,98 +50,106 @@
    {
     "role": "ASSISTANT",
     "content": "В шаблон формы нужно добавить csrf_token, а в приложении включить CSRFProtect.",
-    "inserted_at": 1785261040.0,
-    "files": []
-   },
-   {
-    "role": "USER",
-    "content": "Ошибка CSRF во Flask. Помоги настроить github actions: ruff, pytest и сборка docker образа.",
-    "inserted_at": 1785261420.0,
-    "files": []
-   },
-   {
-    "role": "ASSISTANT",
-    "content": "В шаблон формы нужно добавить csrf_token, а в приложении включить CSRFProtect.",
-    "inserted_at": 1785261460.0,
+    "inserted_at": 1789473040.0,
     "files": []
    }
   ]
  },
  {
   "chat_session": {
-   "id": "4a8ff810-784c-2f29-9804-02a2b07aa066",
-   "title": "Миграции Alembic",
-   "inserted_at": 1782457500.0,
-   "updated_at": 1782458380.0
+   "id": "2051acef-097a-1e10-f6fe-bc0e7ecddbaf",
+   "title": "Ошибка CSRF во Flask",
+   "inserted_at": 1785612660.0,
+   "updated_at": 1785613120.0
   },
   "chat_messages": [
    {
     "role": "USER",
-    "content": "Миграции Alembic. Почему flask возвращает ошибку CSRF token missing при отправке формы?",
-    "inserted_at": 1782457500.0,
-    "files": []
-   },
-   {
-    "role": "ASSISTANT",
-    "content": "В шаблон формы нужно добавить csrf_token, а в приложении включить CSRFProtect.",
-    "inserted_at": 1782457540.0,
-    "files": []
-   },
-   {
-    "role": "USER",
-    "content": "Миграции Alembic. Почему flask возвращает ошибку CSRF token missing при отправке формы?",
-    "inserted_at": 1782457920.0,
+    "content": "Ошибка CSRF во Flask. Почему flask возвращает ошибку CSRF token missing при отправке формы?",
+    "inserted_at": 1785612660.0,
     "files": [
      {
-      "file_name": "compose.yaml",
+      "file_name": "traceback.txt",
       "file_size": 512
      }
     ]
    },
    {
     "role": "ASSISTANT",
-    "content": "Добавьте healthcheck для postgres и depends_on с condition service_healthy в compose.",
-    "inserted_at": 1782457960.0,
+    "content": "В шаблон формы нужно добавить csrf_token, а в приложении включить CSRFProtect.",
+    "inserted_at": 1785612700.0,
     "files": []
    },
    {
     "role": "USER",
-    "content": "Миграции Alembic. Почему flask возвращает ошибку CSRF token missing при отправке формы?",
-    "inserted_at": 1782458340.0,
+    "content": "Ошибка CSRF во Flask. Помоги настроить github actions: ruff, pytest и сборка docker образа.",
+    "inserted_at": 1785613080.0,
     "files": []
    },
    {
     "role": "ASSISTANT",
-    "content": "Добавьте healthcheck для postgres и depends_on с condition service_healthy в compose.",
-    "inserted_at": 1782458380.0,
+    "content": "Сгенерируйте миграцию командой flask db migrate и проверьте upgrade на postgres.",
+    "inserted_at": 1785613120.0,
     "files": []
    }
   ]
  },
  {
   "chat_session": {
-   "id": "96fc734d-a003-cd28-ca8f-3653c9af18f8",
-   "title": "Настройка GitHub Actions",
-   "inserted_at": 1780991640.0,
-   "updated_at": 1780992100.0
+   "id": "f81dbaa1-c812-0a8e-7830-89301327f1bc",
+   "title": "Миграции Alembic",
+   "inserted_at": 1791403680.0,
+   "updated_at": 1791404140.0
   },
   "chat_messages": [
    {
     "role": "USER",
-    "content": "Настройка GitHub Actions. Как написать миграцию alembic для новой таблицы в postgres?",
-    "inserted_at": 1780991640.0,
-    "files": []
+    "content": "Миграции Alembic. Как настроить docker compose, чтобы flask приложение ждало postgres?",
+    "inserted_at": 1791403680.0,
+    "files": [
+     {
+      "file_name": "ci.yml",
+      "file_size": 512
+     }
+    ]
    },
    {
     "role": "ASSISTANT",
-    "content": "Сгенерируйте миграцию командой flask db migrate и проверьте upgrade на postgres.",
-    "inserted_at": 1780991680.0,
+    "content": "В шаблон формы нужно добавить csrf_token, а в приложении включить CSRFProtect.",
+    "inserted_at": 1791403720.0,
     "files": []
    },
    {
     "role": "USER",
-    "content": "Настройка GitHub Actions. Как настроить docker compose, чтобы flask приложение ждало postgres?",
-    "inserted_at": 1780992060.0,
+    "content": "Миграции Alembic. Как настроить docker compose, чтобы flask приложение ждало postgres?",
+    "inserted_at": 1791404100.0,
+    "files": [
+     {
+      "file_name": "traceback.txt",
+      "file_size": 512
+     }
+    ]
+   },
+   {
+    "role": "ASSISTANT",
+    "content": "Сгенерируйте миграцию командой flask db migrate и проверьте upgrade на postgres.",
+    "inserted_at": 1791404140.0,
+    "files": []
+   }
+  ]
+ },
+ {
+  "chat_session": {
+   "id": "1723199d-bf2c-14a0-3a3c-8a71ff574e2b",
+   "title": "Настройка GitHub Actions",
+   "inserted_at": 1786102380.0,
+   "updated_at": 1786103260.0
+  },
+  "chat_messages": [
+   {
+    "role": "USER",
+    "content": "Настройка GitHub Actions. Помоги настроить github actions: ruff, pytest и сборка docker образа.",
+    "inserted_at": 1786102380.0,
     "files": [
      {
       "file_name": "app.py",
@@ -145,181 +160,52 @@
    {
     "role": "ASSISTANT",
     "content": "Сгенерируйте миграцию командой flask db migrate и проверьте upgrade на postgres.",
-    "inserted_at": 1780992100.0,
+    "inserted_at": 1786102420.0,
+    "files": []
+   },
+   {
+    "role": "USER",
+    "content": "Настройка GitHub Actions. Помоги настроить github actions: ruff, pytest и сборка docker образа.",
+    "inserted_at": 1786102800.0,
+    "files": []
+   },
+   {
+    "role": "ASSISTANT",
+    "content": "В шаблон формы нужно добавить csrf_token, а в приложении включить CSRFProtect.",
+    "inserted_at": 1786102840.0,
+    "files": []
+   },
+   {
+    "role": "USER",
+    "content": "Настройка GitHub Actions. Помоги настроить github actions: ruff, pytest и сборка docker образа.",
+    "inserted_at": 1786103220.0,
+    "files": [
+     {
+      "file_name": "compose.yaml",
+      "file_size": 512
+     }
+    ]
+   },
+   {
+    "role": "ASSISTANT",
+    "content": "Сгенерируйте миграцию командой flask db migrate и проверьте upgrade на postgres.",
+    "inserted_at": 1786103260.0,
     "files": []
    }
   ]
  },
  {
   "chat_session": {
-   "id": "bfbbb17f-9854-ce4e-4ebf-a5c3cae9b4a7",
+   "id": "2e183554-cae2-8e66-ae8a-781390e0a95b",
    "title": "Pytest фикстуры для БД",
-   "inserted_at": 1794897900.0,
-   "updated_at": 1794898360.0
+   "inserted_at": 1789874460.0,
+   "updated_at": 1789875340.0
   },
   "chat_messages": [
    {
     "role": "USER",
     "content": "Pytest фикстуры для БД. Как настроить docker compose, чтобы flask приложение ждало postgres?",
-    "inserted_at": 1794897900.0,
-    "files": [
-     {
-      "file_name": "Dockerfile",
-      "file_size": 512
-     }
-    ]
-   },
-   {
-    "role": "ASSISTANT",
-    "content": "Сгенерируйте миграцию командой flask db migrate и проверьте upgrade на postgres.",
-    "inserted_at": 1794897940.0,
-    "files": []
-   },
-   {
-    "role": "USER",
-    "content": "Pytest фикстуры для БД. Как написать миграцию alembic для новой таблицы в postgres?",
-    "inserted_at": 1794898320.0,
-    "files": [
-     {
-      "file_name": "Dockerfile",
-      "file_size": 512
-     }
-    ]
-   },
-   {
-    "role": "ASSISTANT",
-    "content": "Добавьте healthcheck для postgres и depends_on с condition service_healthy в compose.",
-    "inserted_at": 1794898360.0,
-    "files": []
-   }
-  ]
- },
- {
-  "chat_session": {
-   "id": "9918ee46-1497-d658-7010-f7197e695d0d",
-   "title": "Gunicorn и потоки",
-   "inserted_at": 1792835460.0,
-   "updated_at": 1792835920.0
-  },
-  "chat_messages": [
-   {
-    "role": "USER",
-    "content": "Gunicorn и потоки. Как настроить docker compose, чтобы flask приложение ждало postgres?",
-    "inserted_at": 1792835460.0,
-    "files": []
-   },
-   {
-    "role": "ASSISTANT",
-    "content": "В шаблон формы нужно добавить csrf_token, а в приложении включить CSRFProtect.",
-    "inserted_at": 1792835500.0,
-    "files": []
-   },
-   {
-    "role": "USER",
-    "content": "Gunicorn и потоки. Помоги настроить github actions: ruff, pytest и сборка docker образа.",
-    "inserted_at": 1792835880.0,
-    "files": []
-   },
-   {
-    "role": "ASSISTANT",
-    "content": "В шаблон формы нужно добавить csrf_token, а в приложении включить CSRFProtect.",
-    "inserted_at": 1792835920.0,
-    "files": []
-   }
-  ]
- },
- {
-  "chat_session": {
-   "id": "c19ad58c-c35b-1c8c-0a4c-9f7f9384ec2b",
-   "title": "SQLAlchemy связи моделей",
-   "inserted_at": 1781189040.0,
-   "updated_at": 1781189920.0
-  },
-  "chat_messages": [
-   {
-    "role": "USER",
-    "content": "SQLAlchemy связи моделей. Как написать миграцию alembic для новой таблицы в postgres?",
-    "inserted_at": 1781189040.0,
-    "files": [
-     {
-      "file_name": "compose.yaml",
-      "file_size": 512
-     }
-    ]
-   },
-   {
-    "role": "ASSISTANT",
-    "content": "Сгенерируйте миграцию командой flask db migrate и проверьте upgrade на postgres.",
-    "inserted_at": 1781189080.0,
-    "files": []
-   },
-   {
-    "role": "USER",
-    "content": "SQLAlchemy связи моделей. Почему flask возвращает ошибку CSRF token missing при отправке формы?",
-    "inserted_at": 1781189460.0,
-    "files": []
-   },
-   {
-    "role": "ASSISTANT",
-    "content": "Сгенерируйте миграцию командой flask db migrate и проверьте upgrade на postgres.",
-    "inserted_at": 1781189500.0,
-    "files": []
-   },
-   {
-    "role": "USER",
-    "content": "SQLAlchemy связи моделей. Как настроить docker compose, чтобы flask приложение ждало postgres?",
-    "inserted_at": 1781189880.0,
-    "files": []
-   },
-   {
-    "role": "ASSISTANT",
-    "content": "Сгенерируйте миграцию командой flask db migrate и проверьте upgrade на postgres.",
-    "inserted_at": 1781189920.0,
-    "files": []
-   }
-  ]
- },
- {
-  "chat_session": {
-   "id": "db946570-1ac7-0ec0-ab8d-deb45230dfbd",
-   "title": "Dockerfile multi-stage",
-   "inserted_at": 1784131380.0,
-   "updated_at": 1784132260.0
-  },
-  "chat_messages": [
-   {
-    "role": "USER",
-    "content": "Dockerfile multi-stage. Помоги настроить github actions: ruff, pytest и сборка docker образа.",
-    "inserted_at": 1784131380.0,
-    "files": [
-     {
-      "file_name": "models.py",
-      "file_size": 512
-     }
-    ]
-   },
-   {
-    "role": "ASSISTANT",
-    "content": "В шаблон формы нужно добавить csrf_token, а в приложении включить CSRFProtect.",
-    "inserted_at": 1784131420.0,
-    "files": []
-   },
-   {
-    "role": "USER",
-    "content": "Dockerfile multi-stage. Помоги настроить github actions: ruff, pytest и сборка docker образа.",
-    "inserted_at": 1784131800.0,
-    "files": []
-   },
-   {
-    "role": "ASSISTANT",
-    "content": "Сгенерируйте миграцию командой flask db migrate и проверьте upgrade на postgres.",
-    "inserted_at": 1784131840.0,
-    "files": []
-   },
-   {
-    "role": "USER",
-    "content": "Dockerfile multi-stage. Как настроить docker compose, чтобы flask приложение ждало postgres?",
-    "inserted_at": 1784132220.0,
+    "inserted_at": 1789874460.0,
     "files": [
      {
       "file_name": "app.py",
@@ -330,35 +216,13 @@
    {
     "role": "ASSISTANT",
     "content": "В шаблон формы нужно добавить csrf_token, а в приложении включить CSRFProtect.",
-    "inserted_at": 1784132260.0,
-    "files": []
-   }
-  ]
- },
- {
-  "chat_session": {
-   "id": "1dad09b2-52c2-1221-409d-360250843242",
-   "title": "Ruff вместо flake8",
-   "inserted_at": 1783854900.0,
-   "updated_at": 1783855360.0
-  },
-  "chat_messages": [
-   {
-    "role": "USER",
-    "content": "Ruff вместо flake8. Помоги настроить github actions: ruff, pytest и сборка docker образа.",
-    "inserted_at": 1783854900.0,
-    "files": []
-   },
-   {
-    "role": "ASSISTANT",
-    "content": "В шаблон формы нужно добавить csrf_token, а в приложении включить CSRFProtect.",
-    "inserted_at": 1783854940.0,
+    "inserted_at": 1789874500.0,
     "files": []
    },
    {
     "role": "USER",
-    "content": "Ruff вместо flake8. Помоги настроить github actions: ruff, pytest и сборка docker образа.",
-    "inserted_at": 1783855320.0,
+    "content": "Pytest фикстуры для БД. Как настроить docker compose, чтобы flask приложение ждало postgres?",
+    "inserted_at": 1789874880.0,
     "files": [
      {
       "file_name": "compose.yaml",
@@ -368,468 +232,543 @@
    },
    {
     "role": "ASSISTANT",
-    "content": "Сгенерируйте миграцию командой flask db migrate и проверьте upgrade на postgres.",
-    "inserted_at": 1783855360.0,
+    "content": "Добавьте healthcheck для postgres и depends_on с condition service_healthy в compose.",
+    "inserted_at": 1789874920.0,
+    "files": []
+   },
+   {
+    "role": "USER",
+    "content": "Pytest фикстуры для БД. Как написать миграцию alembic для новой таблицы в postgres?",
+    "inserted_at": 1789875300.0,
+    "files": []
+   },
+   {
+    "role": "ASSISTANT",
+    "content": "В шаблон формы нужно добавить csrf_token, а в приложении включить CSRFProtect.",
+    "inserted_at": 1789875340.0,
     "files": []
    }
   ]
  },
  {
   "chat_session": {
-   "id": "5c9d927d-84b8-71bb-3005-68d20de051a6",
-   "title": "Промпт-инжиниринг: роли и формат",
-   "inserted_at": 1789234380.0,
-   "updated_at": 1789234420.0
+   "id": "4104a8b5-a34d-b7c5-760d-ebbb3b70b3a1",
+   "title": "Gunicorn и потоки",
+   "inserted_at": 1784008680.0,
+   "updated_at": 1784008720.0
   },
   "chat_messages": [
+   {
+    "role": "USER",
+    "content": "Gunicorn и потоки. Помоги настроить github actions: ruff, pytest и сборка docker образа.",
+    "inserted_at": 1784008680.0,
+    "files": []
+   },
+   {
+    "role": "ASSISTANT",
+    "content": "Сгенерируйте миграцию командой flask db migrate и проверьте upgrade на postgres.",
+    "inserted_at": 1784008720.0,
+    "files": []
+   }
+  ]
+ },
+ {
+  "chat_session": {
+   "id": "32ffe294-4d57-d880-d865-d69a74f33103",
+   "title": "SQLAlchemy связи моделей",
+   "inserted_at": 1790412120.0,
+   "updated_at": 1790413000.0
+  },
+  "chat_messages": [
+   {
+    "role": "USER",
+    "content": "SQLAlchemy связи моделей. Как настроить docker compose, чтобы flask приложение ждало postgres?",
+    "inserted_at": 1790412120.0,
+    "files": []
+   },
+   {
+    "role": "ASSISTANT",
+    "content": "В шаблон формы нужно добавить csrf_token, а в приложении включить CSRFProtect.",
+    "inserted_at": 1790412160.0,
+    "files": []
+   },
+   {
+    "role": "USER",
+    "content": "SQLAlchemy связи моделей. Почему flask возвращает ошибку CSRF token missing при отправке формы?",
+    "inserted_at": 1790412540.0,
+    "files": []
+   },
+   {
+    "role": "ASSISTANT",
+    "content": "Добавьте healthcheck для postgres и depends_on с condition service_healthy в compose.",
+    "inserted_at": 1790412580.0,
+    "files": []
+   },
+   {
+    "role": "USER",
+    "content": "SQLAlchemy связи моделей. Как написать миграцию alembic для новой таблицы в postgres?",
+    "inserted_at": 1790412960.0,
+    "files": [
+     {
+      "file_name": "ci.yml",
+      "file_size": 512
+     }
+    ]
+   },
+   {
+    "role": "ASSISTANT",
+    "content": "Сгенерируйте миграцию командой flask db migrate и проверьте upgrade на postgres.",
+    "inserted_at": 1790413000.0,
+    "files": []
+   }
+  ]
+ },
+ {
+  "chat_session": {
+   "id": "059dd55d-4b94-3e30-b303-f438fe2110d0",
+   "title": "Dockerfile multi-stage",
+   "inserted_at": 1788798540.0,
+   "updated_at": 1788798580.0
+  },
+  "chat_messages": [
+   {
+    "role": "USER",
+    "content": "Dockerfile multi-stage. Почему flask возвращает ошибку CSRF token missing при отправке формы?",
+    "inserted_at": 1788798540.0,
+    "files": []
+   },
+   {
+    "role": "ASSISTANT",
+    "content": "В шаблон формы нужно добавить csrf_token, а в приложении включить CSRFProtect.",
+    "inserted_at": 1788798580.0,
+    "files": []
+   }
+  ]
+ },
+ {
+  "chat_session": {
+   "id": "cc8218da-c696-f5e6-4944-051be726be23",
+   "title": "Ruff вместо flake8",
+   "inserted_at": 1794835800.0,
+   "updated_at": 1794836260.0
+  },
+  "chat_messages": [
+   {
+    "role": "USER",
+    "content": "Ruff вместо flake8. Как настроить docker compose, чтобы flask приложение ждало postgres?",
+    "inserted_at": 1794835800.0,
+    "files": []
+   },
+   {
+    "role": "ASSISTANT",
+    "content": "Сгенерируйте миграцию командой flask db migrate и проверьте upgrade на postgres.",
+    "inserted_at": 1794835840.0,
+    "files": []
+   },
+   {
+    "role": "USER",
+    "content": "Ruff вместо flake8. Как настроить docker compose, чтобы flask приложение ждало postgres?",
+    "inserted_at": 1794836220.0,
+    "files": []
+   },
+   {
+    "role": "ASSISTANT",
+    "content": "Сгенерируйте миграцию командой flask db migrate и проверьте upgrade на postgres.",
+    "inserted_at": 1794836260.0,
+    "files": []
+   }
+  ]
+ },
+ {
+  "chat_session": {
+   "id": "e7457704-18df-bc3c-a0d4-de3d2303f6c6",
+   "title": "Промпт-инжиниринг: роли и формат",
+   "inserted_at": 1785357780.0,
+   "updated_at": 1785358240.0
+  },
+  "chat_messages": [
+   {
+    "role": "USER",
+    "content": "Промпт-инжиниринг: роли и формат. Как написать хороший промпт: роль, контекст, формат ответа, примеры few-shot?",
+    "inserted_at": 1785357780.0,
+    "files": [
+     {
+      "file_name": "prompt.md",
+      "file_size": 512
+     }
+    ]
+   },
+   {
+    "role": "ASSISTANT",
+    "content": "Точность — доля верных среди найденных, полнота — доля найденных среди всех.",
+    "inserted_at": 1785357820.0,
+    "files": []
+   },
    {
     "role": "USER",
     "content": "Промпт-инжиниринг: роли и формат. Как посчитать точность и полноту модели классификации?",
-    "inserted_at": 1789234380.0,
+    "inserted_at": 1785358200.0,
     "files": []
    },
    {
     "role": "ASSISTANT",
     "content": "Точность — доля верных среди найденных, полнота — доля найденных среди всех.",
-    "inserted_at": 1789234420.0,
+    "inserted_at": 1785358240.0,
     "files": []
    }
   ]
  },
  {
   "chat_session": {
-   "id": "8d03c91e-4f8d-5238-288b-78b5b5b453ca",
+   "id": "53a3dd5a-4b8c-5bdc-e8dd-5e5a1712fb16",
    "title": "Few-shot примеры в промпте",
-   "inserted_at": 1794070800.0,
-   "updated_at": 1794071680.0
+   "inserted_at": 1794175380.0,
+   "updated_at": 1794175420.0
   },
   "chat_messages": [
    {
     "role": "USER",
     "content": "Few-shot примеры в промпте. Объясни кластеризацию текстов через TF-IDF и KMeans, как выбрать число кластеров?",
-    "inserted_at": 1794070800.0,
+    "inserted_at": 1794175380.0,
     "files": [
      {
-      "file_name": "dataset.csv",
+      "file_name": "prompt.md",
       "file_size": 512
      }
     ]
-   },
-   {
-    "role": "ASSISTANT",
-    "content": "Хороший промпт задаёт роль, контекст и формат; few-shot примеры помогают.",
-    "inserted_at": 1794070840.0,
-    "files": []
-   },
-   {
-    "role": "USER",
-    "content": "Few-shot примеры в промпте. Объясни кластеризацию текстов через TF-IDF и KMeans, как выбрать число кластеров?",
-    "inserted_at": 1794071220.0,
-    "files": []
    },
    {
     "role": "ASSISTANT",
     "content": "TF-IDF превращает тексты в векторы; число кластеров KMeans выбирают по силуэту.",
-    "inserted_at": 1794071260.0,
-    "files": []
-   },
-   {
-    "role": "USER",
-    "content": "Few-shot примеры в промпте. Объясни кластеризацию текстов через TF-IDF и KMeans, как выбрать число кластеров?",
-    "inserted_at": 1794071640.0,
-    "files": [
-     {
-      "file_name": "dataset.csv",
-      "file_size": 512
-     }
-    ]
-   },
-   {
-    "role": "ASSISTANT",
-    "content": "Хороший промпт задаёт роль, контекст и формат; few-shot примеры помогают.",
-    "inserted_at": 1794071680.0,
+    "inserted_at": 1794175420.0,
     "files": []
    }
   ]
  },
  {
   "chat_session": {
-   "id": "7f95897c-276a-a6ce-d507-55d9a5d04d53",
+   "id": "e9ff1cae-41c8-ca8c-2a1f-955ad499da99",
    "title": "Кластеризация текстов TF-IDF",
-   "inserted_at": 1780599060.0,
-   "updated_at": 1780599520.0
+   "inserted_at": 1789451940.0,
+   "updated_at": 1789451980.0
   },
   "chat_messages": [
    {
     "role": "USER",
     "content": "Кластеризация текстов TF-IDF. Как написать хороший промпт: роль, контекст, формат ответа, примеры few-shot?",
-    "inserted_at": 1780599060.0,
+    "inserted_at": 1789451940.0,
     "files": []
    },
    {
     "role": "ASSISTANT",
-    "content": "Хороший промпт задаёт роль, контекст и формат; few-shot примеры помогают.",
-    "inserted_at": 1780599100.0,
-    "files": []
-   },
-   {
-    "role": "USER",
-    "content": "Кластеризация текстов TF-IDF. Как написать хороший промпт: роль, контекст, формат ответа, примеры few-shot?",
-    "inserted_at": 1780599480.0,
-    "files": []
-   },
-   {
-    "role": "ASSISTANT",
-    "content": "TF-IDF превращает тексты в векторы; число кластеров KMeans выбирают по силуэту.",
-    "inserted_at": 1780599520.0,
+    "content": "Точность — доля верных среди найденных, полнота — доля найденных среди всех.",
+    "inserted_at": 1789451980.0,
     "files": []
    }
   ]
  },
  {
   "chat_session": {
-   "id": "22f235f2-e11b-868d-bf0d-073d821c1336",
+   "id": "8eac0a33-cdf9-74a7-d882-b5c1f79efd70",
    "title": "Оценка модели: точность и полнота",
-   "inserted_at": 1796119020.0,
-   "updated_at": 1796119900.0
+   "inserted_at": 1790935440.0,
+   "updated_at": 1790936320.0
   },
   "chat_messages": [
    {
     "role": "USER",
-    "content": "Оценка модели: точность и полнота. Как посчитать точность и полноту модели классификации?",
-    "inserted_at": 1796119020.0,
-    "files": []
-   },
-   {
-    "role": "ASSISTANT",
-    "content": "TF-IDF превращает тексты в векторы; число кластеров KMeans выбирают по силуэту.",
-    "inserted_at": 1796119060.0,
-    "files": []
-   },
-   {
-    "role": "USER",
     "content": "Оценка модели: точность и полнота. Объясни кластеризацию текстов через TF-IDF и KMeans, как выбрать число кластеров?",
-    "inserted_at": 1796119440.0,
-    "files": [
-     {
-      "file_name": "dataset.csv",
-      "file_size": 512
-     }
-    ]
-   },
-   {
-    "role": "ASSISTANT",
-    "content": "TF-IDF превращает тексты в векторы; число кластеров KMeans выбирают по силуэту.",
-    "inserted_at": 1796119480.0,
-    "files": []
-   },
-   {
-    "role": "USER",
-    "content": "Оценка модели: точность и полнота. Объясни кластеризацию текстов через TF-IDF и KMeans, как выбрать число кластеров?",
-    "inserted_at": 1796119860.0,
+    "inserted_at": 1790935440.0,
     "files": []
    },
    {
     "role": "ASSISTANT",
     "content": "Хороший промпт задаёт роль, контекст и формат; few-shot примеры помогают.",
-    "inserted_at": 1796119900.0,
+    "inserted_at": 1790935480.0,
+    "files": []
+   },
+   {
+    "role": "USER",
+    "content": "Оценка модели: точность и полнота. Как написать хороший промпт: роль, контекст, формат ответа, примеры few-shot?",
+    "inserted_at": 1790935860.0,
+    "files": []
+   },
+   {
+    "role": "ASSISTANT",
+    "content": "Хороший промпт задаёт роль, контекст и формат; few-shot примеры помогают.",
+    "inserted_at": 1790935900.0,
+    "files": []
+   },
+   {
+    "role": "USER",
+    "content": "Оценка модели: точность и полнота. Как написать хороший промпт: роль, контекст, формат ответа, примеры few-shot?",
+    "inserted_at": 1790936280.0,
+    "files": []
+   },
+   {
+    "role": "ASSISTANT",
+    "content": "Точность — доля верных среди найденных, полнота — доля найденных среди всех.",
+    "inserted_at": 1790936320.0,
     "files": []
    }
   ]
  },
  {
   "chat_session": {
-   "id": "89e06ab3-7250-ee18-260a-5962dd81b7f5",
+   "id": "a377f6f1-d289-f0ab-618a-e30595a5bafa",
    "title": "Цепочка рассуждений в промптах",
-   "inserted_at": 1781774700.0,
-   "updated_at": 1781775160.0
+   "inserted_at": 1788318240.0,
+   "updated_at": 1788318700.0
   },
   "chat_messages": [
    {
     "role": "USER",
-    "content": "Цепочка рассуждений в промптах. Объясни кластеризацию текстов через TF-IDF и KMeans, как выбрать число кластеров?",
-    "inserted_at": 1781774700.0,
-    "files": [
-     {
-      "file_name": "методичка.pdf",
-      "file_size": 512
-     }
-    ]
+    "content": "Цепочка рассуждений в промптах. Как написать хороший промпт: роль, контекст, формат ответа, примеры few-shot?",
+    "inserted_at": 1788318240.0,
+    "files": []
    },
    {
     "role": "ASSISTANT",
-    "content": "Точность — доля верных среди найденных, полнота — доля найденных среди всех.",
-    "inserted_at": 1781774740.0,
+    "content": "TF-IDF превращает тексты в векторы; число кластеров KMeans выбирают по силуэту.",
+    "inserted_at": 1788318280.0,
     "files": []
    },
    {
     "role": "USER",
     "content": "Цепочка рассуждений в промптах. Объясни кластеризацию текстов через TF-IDF и KMeans, как выбрать число кластеров?",
-    "inserted_at": 1781775120.0,
-    "files": [
-     {
-      "file_name": "results.json",
-      "file_size": 512
-     }
-    ]
+    "inserted_at": 1788318660.0,
+    "files": []
    },
    {
     "role": "ASSISTANT",
-    "content": "Точность — доля верных среди найденных, полнота — доля найденных среди всех.",
-    "inserted_at": 1781775160.0,
+    "content": "TF-IDF превращает тексты в векторы; число кластеров KMeans выбирают по силуэту.",
+    "inserted_at": 1788318700.0,
     "files": []
    }
   ]
  },
  {
   "chat_session": {
-   "id": "3bcabf85-620a-60ac-9261-549d3d225c30",
+   "id": "f23e323d-0b9b-d934-23c8-6d301dde7969",
    "title": "Методичка: практика 2",
-   "inserted_at": 1790941560.0,
-   "updated_at": 1790942020.0
+   "inserted_at": 1788493260.0,
+   "updated_at": 1788494140.0
   },
   "chat_messages": [
+   {
+    "role": "USER",
+    "content": "Методичка: практика 2. Как написать хороший промпт: роль, контекст, формат ответа, примеры few-shot?",
+    "inserted_at": 1788493260.0,
+    "files": [
+     {
+      "file_name": "prompt.md",
+      "file_size": 512
+     }
+    ]
+   },
+   {
+    "role": "ASSISTANT",
+    "content": "TF-IDF превращает тексты в векторы; число кластеров KMeans выбирают по силуэту.",
+    "inserted_at": 1788493300.0,
+    "files": []
+   },
    {
     "role": "USER",
     "content": "Методичка: практика 2. Как посчитать точность и полноту модели классификации?",
-    "inserted_at": 1790941560.0,
-    "files": []
-   },
-   {
-    "role": "ASSISTANT",
-    "content": "Точность — доля верных среди найденных, полнота — доля найденных среди всех.",
-    "inserted_at": 1790941600.0,
-    "files": []
-   },
-   {
-    "role": "USER",
-    "content": "Методичка: практика 2. Объясни кластеризацию текстов через TF-IDF и KMeans, как выбрать число кластеров?",
-    "inserted_at": 1790941980.0,
+    "inserted_at": 1788493680.0,
     "files": []
    },
    {
     "role": "ASSISTANT",
     "content": "Хороший промпт задаёт роль, контекст и формат; few-shot примеры помогают.",
-    "inserted_at": 1790942020.0,
+    "inserted_at": 1788493720.0,
+    "files": []
+   },
+   {
+    "role": "USER",
+    "content": "Методичка: практика 2. Как посчитать точность и полноту модели классификации?",
+    "inserted_at": 1788494100.0,
+    "files": []
+   },
+   {
+    "role": "ASSISTANT",
+    "content": "TF-IDF превращает тексты в векторы; число кластеров KMeans выбирают по силуэту.",
+    "inserted_at": 1788494140.0,
     "files": []
    }
   ]
  },
  {
   "chat_session": {
-   "id": "9716108e-f721-69bb-8096-27182051acef",
+   "id": "8a4a0e2d-f22b-5b98-b24c-c64fbe3e6e57",
    "title": "Маршрут по Казани на выходные",
-   "inserted_at": 1789349340.0,
-   "updated_at": 1789349800.0
+   "inserted_at": 1781086980.0,
+   "updated_at": 1781087440.0
   },
   "chat_messages": [
    {
     "role": "USER",
-    "content": "Маршрут по Казани на выходные. Сколько стоит поездка в Калининград на поезде и отель на три ночи?",
-    "inserted_at": 1789349340.0,
-    "files": []
+    "content": "Маршрут по Казани на выходные. Составь маршрут поездки в Казань на два дня: что посмотреть, где поесть, отель.",
+    "inserted_at": 1781086980.0,
+    "files": [
+     {
+      "file_name": "карта.png",
+      "file_size": 512
+     }
+    ]
    },
    {
     "role": "ASSISTANT",
-    "content": "Билеты на поезд и отель в центре — бюджет поездки примерно на троих дней.",
-    "inserted_at": 1789349380.0,
+    "content": "День первый: Кремль, улица Баумана, вечером набережная; день второй: Свияжск.",
+    "inserted_at": 1781087020.0,
     "files": []
    },
    {
     "role": "USER",
     "content": "Маршрут по Казани на выходные. Составь маршрут поездки в Казань на два дня: что посмотреть, где поесть, отель.",
-    "inserted_at": 1789349760.0,
+    "inserted_at": 1781087400.0,
     "files": []
    },
    {
     "role": "ASSISTANT",
     "content": "Билеты на поезд и отель в центре — бюджет поездки примерно на троих дней.",
-    "inserted_at": 1789349800.0,
+    "inserted_at": 1781087440.0,
     "files": []
    }
   ]
  },
  {
   "chat_session": {
-   "id": "65c17795-b155-16bc-9f8d-ed9756abf2f1",
+   "id": "5cd8fe1a-dafe-c8a9-3c71-e0bef3579560",
    "title": "Что посмотреть в Санкт-Петербурге",
-   "inserted_at": 1787541900.0,
-   "updated_at": 1787542360.0
+   "inserted_at": 1789588920.0,
+   "updated_at": 1789589800.0
   },
   "chat_messages": [
    {
     "role": "USER",
     "content": "Что посмотреть в Санкт-Петербурге. Составь маршрут поездки в Казань на два дня: что посмотреть, где поесть, отель.",
-    "inserted_at": 1787541900.0,
-    "files": [
-     {
-      "file_name": "маршрут.pdf",
-      "file_size": 512
-     }
-    ]
+    "inserted_at": 1789588920.0,
+    "files": []
    },
    {
     "role": "ASSISTANT",
     "content": "Билеты на поезд и отель в центре — бюджет поездки примерно на троих дней.",
-    "inserted_at": 1787541940.0,
+    "inserted_at": 1789588960.0,
     "files": []
    },
    {
     "role": "USER",
     "content": "Что посмотреть в Санкт-Петербурге. Сколько стоит поездка в Калининград на поезде и отель на три ночи?",
-    "inserted_at": 1787542320.0,
-    "files": [
-     {
-      "file_name": "билеты.pdf",
-      "file_size": 512
-     }
-    ]
+    "inserted_at": 1789589340.0,
+    "files": []
+   },
+   {
+    "role": "ASSISTANT",
+    "content": "Билеты на поезд и отель в центре — бюджет поездки примерно на троих дней.",
+    "inserted_at": 1789589380.0,
+    "files": []
+   },
+   {
+    "role": "USER",
+    "content": "Что посмотреть в Санкт-Петербурге. Сколько стоит поездка в Калининград на поезде и отель на три ночи?",
+    "inserted_at": 1789589760.0,
+    "files": []
    },
    {
     "role": "ASSISTANT",
     "content": "День первый: Кремль, улица Баумана, вечером набережная; день второй: Свияжск.",
-    "inserted_at": 1787542360.0,
+    "inserted_at": 1789589800.0,
     "files": []
    }
   ]
  },
  {
   "chat_session": {
-   "id": "ebc2026f-af34-cf65-a193-c4b23c19e71d",
+   "id": "0cf2b69b-0577-aea9-f899-924698de8ebb",
    "title": "Поезд или самолёт до Сочи",
-   "inserted_at": 1794624240.0,
-   "updated_at": 1794624700.0
+   "inserted_at": 1782477120.0,
+   "updated_at": 1782478000.0
   },
   "chat_messages": [
    {
     "role": "USER",
     "content": "Поезд или самолёт до Сочи. Сколько стоит поездка в Калининград на поезде и отель на три ночи?",
-    "inserted_at": 1794624240.0,
-    "files": []
-   },
-   {
-    "role": "ASSISTANT",
-    "content": "Билеты на поезд и отель в центре — бюджет поездки примерно на троих дней.",
-    "inserted_at": 1794624280.0,
-    "files": []
-   },
-   {
-    "role": "USER",
-    "content": "Поезд или самолёт до Сочи. Сколько стоит поездка в Калининград на поезде и отель на три ночи?",
-    "inserted_at": 1794624660.0,
+    "inserted_at": 1782477120.0,
     "files": []
    },
    {
     "role": "ASSISTANT",
     "content": "День первый: Кремль, улица Баумана, вечером набережная; день второй: Свияжск.",
-    "inserted_at": 1794624700.0,
+    "inserted_at": 1782477160.0,
+    "files": []
+   },
+   {
+    "role": "USER",
+    "content": "Поезд или самолёт до Сочи. Составь маршрут поездки в Казань на два дня: что посмотреть, где поесть, отель.",
+    "inserted_at": 1782477540.0,
+    "files": []
+   },
+   {
+    "role": "ASSISTANT",
+    "content": "День первый: Кремль, улица Баумана, вечером набережная; день второй: Свияжск.",
+    "inserted_at": 1782477580.0,
+    "files": []
+   },
+   {
+    "role": "USER",
+    "content": "Поезд или самолёт до Сочи. Сколько стоит поездка в Калининград на поезде и отель на три ночи?",
+    "inserted_at": 1782477960.0,
+    "files": []
+   },
+   {
+    "role": "ASSISTANT",
+    "content": "День первый: Кремль, улица Баумана, вечером набережная; день второй: Свияжск.",
+    "inserted_at": 1782478000.0,
     "files": []
    }
   ]
  },
  {
   "chat_session": {
-   "id": "6e417d47-5ff5-95ea-5bc4-40f14b1a269b",
+   "id": "dea45c19-d024-3d72-3748-967f961d33ba",
    "title": "Бюджет поездки в Калининград",
-   "inserted_at": 1786607100.0,
-   "updated_at": 1786607980.0
+   "inserted_at": 1787645880.0,
+   "updated_at": 1787645920.0
   },
   "chat_messages": [
    {
     "role": "USER",
     "content": "Бюджет поездки в Калининград. Составь маршрут поездки в Казань на два дня: что посмотреть, где поесть, отель.",
-    "inserted_at": 1786607100.0,
+    "inserted_at": 1787645880.0,
     "files": []
-   },
-   {
-    "role": "ASSISTANT",
-    "content": "Билеты на поезд и отель в центре — бюджет поездки примерно на троих дней.",
-    "inserted_at": 1786607140.0,
-    "files": []
-   },
-   {
-    "role": "USER",
-    "content": "Бюджет поездки в Калининград. Составь маршрут поездки в Казань на два дня: что посмотреть, где поесть, отель.",
-    "inserted_at": 1786607520.0,
-    "files": [
-     {
-      "file_name": "билеты.pdf",
-      "file_size": 512
-     }
-    ]
-   },
-   {
-    "role": "ASSISTANT",
-    "content": "Билеты на поезд и отель в центре — бюджет поездки примерно на троих дней.",
-    "inserted_at": 1786607560.0,
-    "files": []
-   },
-   {
-    "role": "USER",
-    "content": "Бюджет поездки в Калининград. Составь маршрут поездки в Казань на два дня: что посмотреть, где поесть, отель.",
-    "inserted_at": 1786607940.0,
-    "files": [
-     {
-      "file_name": "маршрут.pdf",
-      "file_size": 512
-     }
-    ]
    },
    {
     "role": "ASSISTANT",
     "content": "День первый: Кремль, улица Баумана, вечером набережная; день второй: Свияжск.",
-    "inserted_at": 1786607980.0,
+    "inserted_at": 1787645920.0,
     "files": []
    }
   ]
  },
  {
   "chat_session": {
-   "id": "aab612c9-415d-174a-75a6-69814104a8b5",
+   "id": "2cabd7e7-cc6b-66e5-402a-df9c8a4b8f7c",
    "title": "Отели в Нижнем Новгороде",
-   "inserted_at": 1783498800.0,
-   "updated_at": 1783499680.0
+   "inserted_at": 1785409920.0,
+   "updated_at": 1785409960.0
   },
   "chat_messages": [
-   {
-    "role": "USER",
-    "content": "Отели в Нижнем Новгороде. Сколько стоит поездка в Калининград на поезде и отель на три ночи?",
-    "inserted_at": 1783498800.0,
-    "files": [
-     {
-      "file_name": "маршрут.pdf",
-      "file_size": 512
-     }
-    ]
-   },
-   {
-    "role": "ASSISTANT",
-    "content": "День первый: Кремль, улица Баумана, вечером набережная; день второй: Свияжск.",
-    "inserted_at": 1783498840.0,
-    "files": []
-   },
-   {
-    "role": "USER",
-    "content": "Отели в Нижнем Новгороде. Сколько стоит поездка в Калининград на поезде и отель на три ночи?",
-    "inserted_at": 1783499220.0,
-    "files": []
-   },
-   {
-    "role": "ASSISTANT",
-    "content": "День первый: Кремль, улица Баумана, вечером набережная; день второй: Свияжск.",
-    "inserted_at": 1783499260.0,
-    "files": []
-   },
    {
     "role": "USER",
     "content": "Отели в Нижнем Новгороде. Составь маршрут поездки в Казань на два дня: что посмотреть, где поесть, отель.",
-    "inserted_at": 1783499640.0,
+    "inserted_at": 1785409920.0,
     "files": []
    },
    {
     "role": "ASSISTANT",
-    "content": "День первый: Кремль, улица Баумана, вечером набережная; день второй: Свияжск.",
-    "inserted_at": 1783499680.0,
+    "content": "Билеты на поезд и отель в центре — бюджет поездки примерно на троих дней.",
+    "inserted_at": 1785409960.0,
     "files": []
    }
   ]

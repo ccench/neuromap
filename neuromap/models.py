@@ -60,6 +60,7 @@ class Topic(db.Model):
     )
     label = db.Column(db.String(200), nullable=False)
     keywords = db.Column(db.String(500), nullable=False, default="")
+    parent_id = db.Column(db.Integer, db.ForeignKey("topics.id", ondelete="CASCADE"), index=True)
 
 
 class Conversation(db.Model):
@@ -78,7 +79,9 @@ class Conversation(db.Model):
     updated_at = db.Column(db.DateTime(timezone=True))
     message_count = db.Column(db.Integer, nullable=False, default=0)
     topic_id = db.Column(db.Integer, db.ForeignKey("topics.id", ondelete="SET NULL"))
-    topic = db.relationship("Topic")
+    subtopic_id = db.Column(db.Integer, db.ForeignKey("topics.id", ondelete="SET NULL"))
+    topic = db.relationship("Topic", foreign_keys=[topic_id])
+    subtopic = db.relationship("Topic", foreign_keys=[subtopic_id])
     messages = db.relationship(
         "Message", backref="conversation", cascade="all, delete-orphan", passive_deletes=True,
         order_by="Message.position",
@@ -113,6 +116,9 @@ class Attachment(db.Model):
     name = db.Column(db.String(300), nullable=False)
     mime = db.Column(db.String(120), nullable=False, default="")
     size = db.Column(db.BigInteger, nullable=False, default=0)
+    origin = db.Column(db.String(16), nullable=False, default="user", server_default="user")
+    message_position = db.Column(db.Integer)  # к какому сообщению чата относится файл
+    content = db.Column(db.Text)
 
 
 class ImportLog(db.Model):

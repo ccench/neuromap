@@ -146,6 +146,48 @@ TOPICS = {
     },
 }
 
+# файлы, которые «создаёт нейросеть» в ответе: (вид, имя, тип, содержимое)
+GEN = {
+    "dev": [
+        (
+            "code",
+            "docker-compose.yml",
+            "yaml",
+            "services:\n  db:\n    image: postgres:17-alpine\n    healthcheck:\n"
+            '      test: ["CMD-SHELL", "pg_isready"]\n  app:\n    build: .\n'
+            "    depends_on:\n      db:\n        condition: service_healthy\n",
+        ),
+        (
+            "code",
+            "ci.yml",
+            "yaml",
+            "name: CI\non: [push]\njobs:\n  test:\n    runs-on: ubuntu-latest\n"
+            "    steps:\n      - uses: actions/checkout@v7\n      - run: uv run pytest\n",
+        ),
+    ],
+    "fin": [("file", "dcf_result.xlsx", "", None), ("file", "sensitivity.png", "", None)],
+    "eng": [
+        (
+            "doc",
+            "Presentation script",
+            "document",
+            "# From small talk to deal\n\n**Speaker 1:** Good morning! Let's start with a story...\n"
+            "\n**Speaker 2:** Thank you! Now let's talk about rapport.\n",
+        ),
+    ],
+    "trip": [("image", "", "", None)],
+    "ml": [
+        (
+            "doc",
+            "Шаблон промпта",
+            "document",
+            "# Шаблон промпта\n\n1. Роль: ты — ...\n2. Контекст: ...\n3. Формат ответа: таблица\n"
+            "4. Пример (few-shot): ...\n",
+        ),
+    ],
+    "food": [("image", "", "", None)],
+}
+
 PLAN = {
     "chatgpt": ["dev", "fin", "eng", "trip", "ml", "food"],
     "claude": ["dev", "ml", "fin", "eng"],
@@ -169,6 +211,8 @@ def _conversations(provider: str, rnd: random.Random) -> list[dict]:
                 ts = created + timedelta(minutes=7 * i)
                 msgs.append({"role": "user", "text": f"{title}. {q}", "ts": ts, "files": files})
                 msgs.append({"role": "assistant", "text": a, "ts": ts + timedelta(seconds=40)})
+            if topic in GEN and rnd.random() < 0.5:
+                msgs[-1]["gen"] = rnd.choice(GEN[topic])
             convs.append(
                 {"id": str(uuid.UUID(int=rnd.getrandbits(128))), "title": title, "msgs": msgs}
             )
@@ -180,8 +224,36 @@ def chatgpt_doc(convs: list[dict]) -> list[dict]:
     for c in convs:
         mapping = {"root": {"id": "root", "message": None, "parent": None, "children": []}}
         parent = "root"
+
+        def add(node_id, message, mapping=mapping):
+            nonlocal parent
+            mapping[node_id] = {"id": node_id, "parent": parent, "children": [], "message": message}
+            mapping[parent]["children"].append(node_id)
+            parent = node_id
+
         for i, m in enumerate(c["msgs"]):
             nid = f"{c['id']}-{i}"
+            gen = m.get("gen")
+            text = m["text"]
+            if gen and gen[0] in ("code", "doc"):
+                body = {"name": gen[1], "type": "code/" + gen[2] if gen[0] == "code" else "document",
+                        "content": gen[3]}  # fmt: skip
+                add(nid + "-canvas", {
+                    "author": {"role": "assistant"}, "recipient": "canmore.create_textdoc",
+                    "create_time": m["ts"].timestamp() - 5,
+                    "content": {"content_type": "code", "text": json.dumps(body, ensure_ascii=False)},
+                })  # fmt: skip
+            elif gen and gen[0] == "image":
+                add(nid + "-img", {
+                    "author": {"role": "tool", "name": "dalle.text2im"},
+                    "create_time": m["ts"].timestamp() - 5,
+                    "content": {"content_type": "multimodal_text", "parts": [{
+                        "content_type": "image_asset_pointer",
+                        "asset_pointer": f"file-service://file-{c['id'][:8].upper()}",
+                        "size_bytes": 284000}]},
+                })  # fmt: skip
+            elif gen and gen[0] == "file":
+                text += f"\n\n[Скачать {gen[1]}](sandbox:/mnt/data/{gen[1]})"
             meta = {}
             if m.get("files"):
                 meta["attachments"] = [
@@ -196,7 +268,7 @@ def chatgpt_doc(convs: list[dict]) -> list[dict]:
                     "id": nid,
                     "author": {"role": m["role"]},
                     "create_time": m["ts"].timestamp(),
-                    "content": {"content_type": "text", "parts": [m["text"]]},
+                    "content": {"content_type": "text", "parts": [text]},
                     "metadata": meta,
                 },
             }
@@ -216,6 +288,22 @@ def chatgpt_doc(convs: list[dict]) -> list[dict]:
     return out
 
 
+def _claude_tool(gen) -> list[dict]:
+    if not gen or gen[0] not in ("code", "doc"):
+        return []
+    inp = {
+        "id": gen[1].lower().replace(" ", "-"),
+        "command": "create",
+        "title": gen[1],
+        "content": gen[3],
+    }
+    if gen[0] == "code":
+        inp.update(type="application/vnd.ant.code", language=gen[2])
+    else:
+        inp["type"] = "text/markdown"
+    return [{"type": "tool_use", "name": "artifacts", "input": inp}]
+
+
 def claude_doc(convs: list[dict]) -> list[dict]:
     return [
         {
@@ -228,7 +316,7 @@ def claude_doc(convs: list[dict]) -> list[dict]:
                     "uuid": f"{c['id']}-{i}",
                     "sender": "human" if m["role"] == "user" else "assistant",
                     "text": m["text"],
-                    "content": [{"type": "text", "text": m["text"]}],
+                    "content": [{"type": "text", "text": m["text"]}] + _claude_tool(m.get("gen")),
                     "created_at": m["ts"].isoformat(),
                     "attachments": [
                         {

@@ -7,6 +7,8 @@ from __future__ import annotations
 
 from datetime import datetime
 
+from .importers import is_generic_name
+
 MONTHS = [
     "январь", "февраль", "март", "апрель", "май", "июнь",
     "июль", "август", "сентябрь", "октябрь", "ноябрь", "декабрь",
@@ -39,7 +41,8 @@ def build_graph(
     topics: {id, label, keywords}; chats: {id, title, created_at, updated_at, message_count,
     topic_id}; files: {id, conversation_id, name, size}. group: "topic" или "month".
     date_from/date_to — "ГГГГ-ММ" включительно по дате создания чата.
-    Одинаковые по имени файлы объединяются в один узел и связывают свои чаты.
+    Одинаковые по имени файлы одного происхождения (от человека или от нейросети)
+    объединяются в один узел и связывают свои чаты.
     """
 
     def in_range(c: dict) -> bool:
@@ -128,25 +131,24 @@ def build_graph(
         )
 
     visible = {c["id"] for c in chats}
-    file_nodes: dict[str, str] = {}
+    file_nodes: dict[tuple[str, str], str] = {}
+    file_data: dict[str, dict] = {}
     for f in files:
         if f["conversation_id"] not in visible:
             continue
-        key = f["name"].strip().lower()
+        origin = f.get("origin") or "user"
+        key = (origin, f["name"].strip().lower())
+        if is_generic_name(f["name"]):  # image-0-0.jpg из разных чатов — разные файлы
+            key = (origin, f"{key[1]}#{f['conversation_id']}")
         if key not in file_nodes:
             nid = f"f:{len(file_nodes)}"
             file_nodes[key] = nid
-            nodes.append(
-                {
-                    "data": {
-                        "id": nid,
-                        "label": f["name"],
-                        "kind": "file",
-                        "name": f["name"],
-                        "count": 0,
-                    }
-                }
-            )
+            data = {"id": nid, "label": f["name"], "kind": "file", "name": f["name"], "count": 0,
+                    "origin": origin, "content_ids": []}  # fmt: skip
+            file_data[nid] = data
+            nodes.append({"data": data})
+        if f.get("has_content"):
+            file_data[file_nodes[key]]["content_ids"].append(f["id"])
         nid = file_nodes[key]
         eid = f"e:c:{f['conversation_id']}:{nid}"
         edges.append({"data": {"id": eid, "source": f"c:{f['conversation_id']}", "target": nid}})

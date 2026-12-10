@@ -51,7 +51,16 @@ def _fill(conv: Conversation, item: importers.Conversation) -> None:
         for i, m in enumerate(item.messages)
     ]
     conv.attachments = [
-        Attachment(name=a.name[:300], mime=a.mime[:120], size=a.size) for a in item.attachments
+        Attachment(
+            name=a.name[:300],
+            mime=a.mime[:120],
+            size=a.size,
+            origin=a.origin,
+            content=a.content,
+            message_position=i,
+        )
+        for i, m in enumerate(item.messages)
+        for a in m.attachments
     ]
 
 
@@ -59,6 +68,8 @@ def import_conversations(
     source: Source, items: list[importers.Conversation], filename: str
 ) -> ImportStats:
     """Добавляет новые чаты, обновляет изменённые (по external_id), пересчитывает темы."""
+    for empty in [c for c in source.conversations if c.message_count == 0]:
+        source.conversations.remove(empty)  # пустые чаты прежних версий импорта
     existing = {c.external_id: c for c in source.conversations}
     added = updated = unchanged = 0
     seen: set[str] = set()
@@ -72,8 +83,11 @@ def import_conversations(
             _fill(conv, item)
             db.session.add(conv)
             added += 1
-        elif not _same_time(conv.updated_at, item.updated_at) or conv.message_count != len(
-            item.messages
+        elif (
+            not _same_time(conv.updated_at, item.updated_at)
+            or conv.message_count != len(item.messages)
+            or len(conv.attachments) != len(item.attachments)
+            or any(a.message_position is None for a in conv.attachments)  # импорт старой версии
         ):
             _fill(conv, item)
             updated += 1
@@ -92,6 +106,7 @@ def recluster(source: Source) -> int:
     convs = list(source.conversations)
     for c in convs:
         c.topic_id = None
+        c.subtopic_id = None
     db.session.flush()
     db.session.execute(delete(Topic).where(Topic.source_id == source.id))
     if not convs:
@@ -108,6 +123,30 @@ def recluster(source: Source) -> int:
     db.session.flush()
     for conv, label in zip(convs, result.labels, strict=True):
         conv.topic_id = topics[label].id
+    # второй уровень: подтемы внутри каждой темы (если тема делится хотя бы на две части)
+    for i, topic in enumerate(topics):
+        members = [
+            (c, t) for c, t, lab in zip(convs, texts, result.labels, strict=True) if lab == i
+        ]
+        if len(members) < 4:
+            continue
+        sub = cluster(
+            [t for _, t in members],
+            max_topics=min(5, len(members) // 2),
+            exclude=set(result.keywords[i]),
+        )
+        if len(sub.keywords) < 2:
+            continue
+        subtopics = [
+            Topic(
+                source_id=source.id, parent_id=topic.id, label=" · ".join(kw), keywords=",".join(kw)
+            )
+            for kw in sub.keywords
+        ]
+        db.session.add_all(subtopics)
+        db.session.flush()
+        for (conv, _), label in zip(members, sub.labels, strict=True):
+            conv.subtopic_id = subtopics[label].id
     return len(topics)
 
 
