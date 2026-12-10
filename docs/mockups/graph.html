@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Макет: Граф</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header class="topbar"><a class="brand" href="#">НЕЙРОКАРТА</a>
+<nav><a href="sources.html">Мои нейросети</a><a class="active" href="#">ChatGPT</a><a href="#">Выйти</a></nav></header>
+<div class="graph-page">
+  <div class="graph-wrap">
+    <div class="toolbar">
+      <div class="seg"><button aria-pressed="true">Сеть</button><button aria-pressed="false">Дерево</button><button aria-pressed="false">Хронология</button></div>
+      <input type="search" placeholder="Поиск по чатам">
+      <input type="month"> – <input type="month">
+      <label style="margin:0"><input type="checkbox" checked> файлы</label>
+    </div>
+    <svg id="cy" viewBox="0 0 800 560" preserveAspectRatio="xMidYMid meet" style="width:100%;height:100%">
+      <g stroke="#8c8679" stroke-width="1.2" fill="none">
+        <path d="M400 280 L230 150"/><path d="M400 280 L590 160"/><path d="M400 280 L560 420"/><path d="M400 280 L220 410"/>
+        <path d="M230 150 L120 90"/><path d="M230 150 L150 200"/><path d="M590 160 L700 100"/><path d="M590 160 L690 220"/>
+        <path d="M560 420 L670 470"/><path d="M220 410 L110 470"/><path d="M120 90 L60 50"/><path d="M690 220 L760 260"/>
+      </g>
+      <g font-family="sans-serif" font-size="11" text-anchor="middle">
+        <rect x="355" y="255" width="90" height="50" fill="#f2c94c" stroke="#1d1b17"/><text x="400" y="285">ChatGPT</text>
+        <rect x="175" y="130" width="110" height="40" fill="#8fd694"/><text x="230" y="154">python · flask · api</text>
+        <rect x="535" y="140" width="110" height="40" fill="#8fd694"/><text x="590" y="164">финансы · m&amp;a</text>
+        <rect x="505" y="400" width="110" height="40" fill="#8fd694"/><text x="560" y="424">английский · slides</text>
+        <rect x="165" y="390" width="110" height="40" fill="#8fd694"/><text x="220" y="414">путешествия</text>
+        <rect x="80" y="75" width="80" height="30" fill="#d9f99d"/><text x="120" y="94">Docker compose</text>
+        <rect x="110" y="185" width="80" height="30" fill="#d9f99d"/><text x="150" y="204">Ошибка CSRF</text>
+        <rect x="660" y="85" width="80" height="30" fill="#d9f99d"/><text x="700" y="104">DCF модель</text>
+        <rect x="650" y="205" width="80" height="30" fill="#d9f99d" stroke="#c2410c" stroke-width="2"/><text x="690" y="224">Синергии M&amp;A</text>
+        <rect x="630" y="455" width="80" height="30" fill="#d9f99d"/><text x="670" y="474">Unit 8 vocab</text>
+        <rect x="70" y="455" width="80" height="30" fill="#d9f99d"/><text x="110" y="474">Маршрут Казань</text>
+        <rect x="20" y="35" width="80" height="26" fill="#93c5fd"/><text x="60" y="52">compose.yaml</text>
+        <rect x="720" y="245" width="80" height="26" fill="#93c5fd"/><text x="760" y="262">deal.xlsx</text>
+      </g>
+    </svg>
+    <div class="legend"><span class="provider">Нейросеть</span><span class="topic">Тема</span><span class="chat">Чат</span><span class="file">Файл</span><span class="month">Месяц</span></div>
+  </div>
+  <aside class="panel">
+    <div class="kind">чат</div>
+    <h2>Синергии M&amp;A</h2>
+    <dl><dt>Создан</dt><dd>03.11.2026 18:20</dd><dt>Обновлён</dt><dd>05.11.2026 09:12</dd><dt>Сообщений</dt><dd>14</dd><dt>Тема</dt><dd>финансы · m&amp;a</dd></dl>
+    <h3>Файлы</h3><ul class="files"><li>deal.xlsx · 48 КБ</li></ul>
+    <h3>Начало чата</h3>
+    <div class="msg user"><span class="who">вы</span>Как оценить синергии при слиянии двух компаний?</div>
+    <div class="msg"><span class="who">ChatGPT</span>Синергии делят на операционные и финансовые…</div>
+  </aside>
+</div></body></html>
