@@ -988,9 +988,9 @@
       var li = el("li");
       li.appendChild(el("span", "mark", f.origin === "assistant" ? "◆" : "□"));
       var label = f.name + (f.size ? " · " + fmtSize(f.size) : "");
-      if (f.has_content) {
+      if (f.has_content || f.has_blob) {
         var a = el("a", null, label); a.href = "#";
-        a.addEventListener("click", function (ev) { ev.preventDefault(); showFile(f.id); });
+        a.addEventListener("click", function (ev) { ev.preventDefault(); if (f.has_content) showFile(f.id); else showBlob(f); });
         li.appendChild(a);
       } else li.appendChild(el("span", null, label));
       li.appendChild(el("span", "badge", f.origin === "assistant" ? "нейросеть" : "вы"));
@@ -1063,12 +1063,33 @@
       (function () { var a = el("div", "panel-actions"); a.appendChild(button("К промпту", "ghost", function () { onTap(cy.$id("x:" + node.data("chat") + ":" + node.data("index"))); })); return a; })());
   }
 
-  function download(name, text) {
-    var url = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" }));
-    var a = document.createElement("a");
-    a.href = url; a.download = name || "file.txt";
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+
+  // ссылка на скачивание с сервера: файл отдаётся «вложением», в браузере не выполняется
+  function downloadLink(id) {
+    var a = el("a", "btn", "Скачать");
+    a.href = "/files/" + id + "/download";
+    a.setAttribute("download", "");
+    return a;
+  }
+
+  function toChat(chatId) {
+    if (cardMode()) { navigateToChat(chatId); return; }
+    var n = cy.$id("c:" + chatId);
+    if (n.length) onTap(n);
+  }
+
+  // двоичный файл (xlsx, pdf, картинка) из Claude: сведения, превью картинки и скачивание
+  function showBlob(f) {
+    var dl = el("dl");
+    [["Тип", f.mime || "—"], ["Размер", fmtSize(f.size)]].forEach(function (p) {
+      dl.appendChild(el("dt", null, p[0])); dl.appendChild(el("dd", null, p[1]));
+    });
+    var actions = el("div", "panel-actions");
+    actions.appendChild(downloadLink(f.id));
+    var parts = [el("div", "kind", f.origin === "assistant" ? "файл нейросети" : "файл"), el("h2", null, f.name), dl, actions];
+    if (f.preview) { var img = el("img", "preview"); img.alt = f.name; img.src = "/files/" + f.id + "/preview"; parts.push(img); }
+    else parts.push(el("p", "meta", "Просмотр в браузере для этого типа недоступен — скачайте файл."));
+    panel.replaceChildren.apply(panel, parts);
   }
 
   function showFile(id) {
@@ -1081,8 +1102,8 @@
           dl.appendChild(el("dt", null, p[0])); dl.appendChild(el("dd", null, p[1]));
         });
         var actions = el("div", "panel-actions");
-        actions.appendChild(button("Скачать", "", function () { download(f.name, f.content); }));
-        actions.appendChild(button("К чату", "ghost", function () { onTap(cy.$id("c:" + f.chat_id)); }));
+        actions.appendChild(downloadLink(f.id));
+        actions.appendChild(button("К чату", "ghost", function () { toChat(f.chat_id); }));
         var limit = 30000;
         var pre = el("pre", "content", f.content.length > limit ? f.content.slice(0, limit) + "\n…" : f.content);
         panel.replaceChildren(el("div", "kind", f.origin === "assistant" ? "файл нейросети" : "файл"), el("h2", null, f.name), dl, actions, pre);

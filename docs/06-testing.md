@@ -29,11 +29,14 @@
 | F12 Удаление и изоляция | test_delete_cascades, test_foreign_chat_is_404 |
 | F13 Файлы нейросети | test_claude_artifacts_create_update_and_create_file, test_chatgpt_generated_files, test_chatgpt_tool_image_without_following_answer, test_graph_separates_user_and_generated_files, test_generated_file_content_api, test_reupload_detects_new_files |
 | F14 DeepSeek .txt | test_txt_speakers_and_multiline, test_txt_without_speakers_and_cp1251, test_txt_files_in_zip_get_file_dates, test_sample_txt, test_deepseek_txt_import_and_reupload |
+| F15 Файлы из Claude (MCP) | test_token_shown_once_and_stored_as_hash, test_api_requires_valid_token, test_save_text_file_creates_chat_and_graph, test_download_is_safe_attachment, test_binary_files_preview_and_limits, test_filename_cannot_escape_storage, test_foreign_files_are_404, test_reimport_keeps_mcp_files_and_delete_removes_them, test_mcp_server_tools_and_consent_instructions, test_mcp_server_saves_text_and_local_file, test_mcp_server_needs_token, test_claude_file_via_mcp_api_shows_in_graph (system: токен → файл через API → превью в панели → скачивание) |
 
 ## Результаты
 ```
-uv run pytest            → 55 passed (SQLite и PostgreSQL 16)
-uv run pytest -m system  → 7 passed
+uv run pytest            → 66 passed (SQLite и PostgreSQL 16)
+uv run pytest -m system  → 8 passed
+сквозная проверка MCP: настоящий MCP-клиент запускает `uv run --script mcp_server/neuromap_mcp.py`
+по stdio, вызывает list_tools, save_file (CSV и PNG в base64) и list_chats — файлы видны на графе
 ```
 **Нагрузка** (locust, 20 пользователей, 1 мин, gunicorn 2×8 потоков, PostgreSQL):
 1003 запроса, 0 ошибок, медиана 8 мс, 95% — до 15 мс (вход — около 230 мс из-за
@@ -53,6 +56,9 @@ uv run pytest -m system  → 7 passed
 | Zip-бомба, лимит 50 МБ | test_zip_bomb_rejected, test_upload_too_large |
 | Заголовки (CSP, X-Frame-Options) | test_security_headers; CSP запрещает eval — это подтвердили системные тесты |
 | XSS | текст чатов выводится через textContent и Jinja-экранирование, innerHTML не используется |
+| Чужой файл, путь из имени файла | test_foreign_files_are_404, test_filename_cannot_escape_storage |
+| HTML/SVG из файла не выполняется | test_download_is_safe_attachment (octet-stream, attachment, CSP sandbox) |
+| Токен MCP | хранится SHA-256, показывается один раз, отзывается — test_token_shown_once_and_stored_as_hash, test_api_requires_valid_token |
 | Журналы без текстов чатов | JsonFormatter пишет только метод, путь, код, время, user_id |
 
 ## Найденные дефекты

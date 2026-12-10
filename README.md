@@ -31,6 +31,18 @@ open http://127.0.0.1:8000        # регистрация → загрузка 
 ```
 Подробно (HTTPS, резервные копии, обновление): [docs/09-deployment.md](docs/09-deployment.md).
 
+## Файлы из Claude через MCP
+Нейрокарта умеет принимать файлы прямо из Claude Desktop. Откройте «Подключить Claude», создайте
+токен и добавьте в Claude Desktop (Settings → Developer → Edit Config) сервер:
+```json
+{"mcpServers": {"neuromap": {
+  "command": "/полный/путь/к/uv",
+  "args": ["run", "--script", "/путь/к/neuromap/mcp_server/neuromap_mcp.py"],
+  "env": {"NEUROMAP_URL": "http://127.0.0.1:8000", "NEUROMAP_TOKEN": "nm_…"}}}}
+```
+После перезапуска Claude Desktop, создав файл, спросит «Сохранить файл в Нейрокарту?» и после
+согласия отправит его. Файл появится на графе Claude в чате с этим запросом.
+
 ## Разработка
 ```bash
 uv sync

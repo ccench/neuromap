@@ -65,9 +65,11 @@ def create_app(overrides: dict | None = None) -> Flask:
     from . import models  # noqa: F401 — регистрация таблиц
     from .auth import bp as auth_bp
     from .web import bp as web_bp
+    from .web.files_web import bp as files_bp
 
     app.register_blueprint(auth_bp)
     app.register_blueprint(web_bp)
+    app.register_blueprint(files_bp)
 
     @app.get("/health")
     def health():
@@ -90,6 +92,8 @@ def create_app(overrides: dict | None = None) -> Flask:
 
     @app.errorhandler(RequestEntityTooLarge)
     def too_large(_exc):
+        if request.path.startswith("/api/"):
+            return {"error": "Запрос больше 50 МБ."}, 413
         flash("Файл больше 50 МБ. Загрузите выгрузку меньшего размера.", "error")
         return redirect(url_for("web.sources"))
 

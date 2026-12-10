@@ -13,6 +13,7 @@
     <nav>
       {% if current_user.is_authenticated %}
         <a href="{{ url_for('web.sources') }}" class="{{ 'active' if request.endpoint == 'web.sources' }}">Мои нейросети</a>
+        <a href="{{ url_for('files.connect') }}" class="{{ 'active' if request.endpoint and request.endpoint.startswith('files.') }}">Подключить Claude</a>
         {% block nav_extra %}{% endblock %}
         <span class="meta">{{ current_user.username }}</span>
       {% endif %}

@@ -11,6 +11,7 @@ from sqlalchemy import func, select
 
 from .. import services
 from ..extensions import db
+from ..files import PREVIEW_MIME
 from ..graph import build_graph
 from ..importers import PROVIDERS, ImportErrorRu
 from ..importers.archive import read_upload
@@ -198,6 +199,8 @@ def api_chat(chat_id: int):
             "mime": a.mime,
             "origin": a.origin,
             "has_content": a.content is not None,
+            "has_blob": a.storage_path is not None or a.content is not None,
+            "preview": a.storage_path is not None and a.mime in PREVIEW_MIME,
             "message": a.message_position,
         }
 

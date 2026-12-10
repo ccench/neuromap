@@ -151,5 +151,9 @@ def recluster(source: Source) -> int:
 
 
 def delete_source(source: Source) -> None:
+    from .files import remove_stored, stored_paths
+
+    paths = stored_paths(source)  # файлы из Claude (MCP) лежат на диске — удаляем и их
     db.session.delete(source)
     db.session.commit()
+    remove_stored(paths)

@@ -190,3 +190,14 @@ dialog.reader[open] { display: flex; flex-direction: column; }
   .legend { display: none; }
   aside.panel { border-left: 0; border-top: 1px solid var(--line); }
 }
+
+/* страница «Подключить Claude» */
+.steps h2 { font-size: 17px; margin: 28px 0 8px; }
+.copyrow { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0 12px; }
+.copyrow input, .copyrow textarea { flex: 1; font-family: var(--mono); font-size: 12px; background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px; min-width: 0; }
+.copyrow textarea { resize: vertical; }
+table.tokens { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
+table.tokens th, table.tokens td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+table.tokens th { color: var(--muted); font-weight: 500; }
+.panel img.preview { max-width: 100%; border: 1px solid var(--line); border-radius: var(--radius); margin-top: 10px; }
+@media (max-width: 600px) { .copyrow { flex-direction: column; align-items: stretch; } table.tokens th:nth-child(3), table.tokens td:nth-child(3) { display: none; } }

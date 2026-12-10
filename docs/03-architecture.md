@@ -21,6 +21,10 @@ flowchart LR
   S --> DB[(PostgreSQL)]
   G --> DB
   A --> DB
+  C[Claude Desktop] -->|stdio| M[mcp_server: save_file, list_chats]
+  M -->|HTTP + токен: /api/mcp/files| F[files_web: токены, API, скачивание]
+  F --> FS[(том files: байты файлов)]
+  F --> DB
 ```
 
 ## Последовательность «загрузить выгрузку → увидеть граф»
@@ -51,6 +55,7 @@ sequenceDiagram
 ```mermaid
 erDiagram
   users ||--o{ sources : has
+  users ||--o{ api_tokens : has
   sources ||--o{ topics : has
   sources ||--o{ conversations : has
   sources ||--o{ imports : log
@@ -89,7 +94,16 @@ erDiagram
     int conversation_id FK
     string name
     string mime
-    int size }
+    int size
+    string origin
+    text content
+    string storage_path
+    string sha256 }
+  api_tokens { int id PK
+    int user_id FK
+    string token_hash UK
+    string prefix
+    datetime last_used_at }
   imports { int id PK
     int source_id FK
     datetime created_at
@@ -117,7 +131,11 @@ erDiagram
 - Каждый запрос к данным фильтруется по `user_id`; чужой объект → 404.
 - Загрузка: ≤ 50 МБ, в zip читается только `conversations.json`/`*.json`,
   распакованный размер ≤ 300 МБ (защита от zip-бомб).
-- Тексты чатов не пишутся в журналы; содержимое файлов не хранится.
+- Тексты чатов не пишутся в журналы.
+- Файлы из Claude (MCP) лежат на диске под именем `<user_id>/<uuid>`, имя от пользователя в путь
+  не попадает; скачивание — всегда «вложением» с `application/octet-stream`, `nosniff` и
+  `CSP: sandbox`; превью только для png/jpg/gif/webp. API MCP — по токену `Bearer` (в БД SHA-256),
+  без cookie, поэтому CSRF к нему не применяется. Лимиты: 10 МБ на файл, 500 МБ на пользователя.
 - Текст в интерфейс выводится через `textContent`, без `innerHTML`.
 
 ## Решения (ADR)
@@ -129,3 +147,6 @@ erDiagram
    circle, preset) и работа офлайн. Последствие: файл библиотеки хранится в репозитории.
 4. **Хранится только основная ветка диалога ChatGPT** (от `current_node` к корню).
    Причина: граф строится по чатам, а не по веткам. Последствие: альтернативные ответы не видны.
+5. **Файлы из Claude — через локальный MCP-сервер Claude Desktop.** Причина: в выгрузке Claude нет
+   файлов, созданных кодом, а удалённому коннектору claude.ai нужен публичный HTTPS-адрес.
+   Последствие: двоичные файлы Claude передаёт в base64 (удобно до сотен КБ) или путём к файлу.

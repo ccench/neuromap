@@ -33,7 +33,18 @@ neuromap.example.ru {
 docker compose exec -T db pg_dump -U neuromap neuromap | gzip > backup-$(date +%F).sql.gz
 gunzip -c backup-2026-12-11.sql.gz | docker compose exec -T db psql -U neuromap neuromap
 ```
+Файлы из Claude (MCP) лежат в томе `files`, их копируют отдельно:
+```bash
+docker run --rm -v neuromap_files:/data -v "$PWD":/backup alpine tar czf /backup/files-$(date +%F).tgz -C /data .
+```
 `.env` (SECRET_KEY и пароль БД) храните отдельно от дампа.
+
+## Подключение Claude Desktop (MCP)
+На компьютере с Claude Desktop нужен `uv`. На странице «Подключить Claude» создайте токен и
+скопируйте конфигурацию в Claude Desktop → Settings → Developer → Edit Config, указав полный путь к
+`uv` (`which uv`) и к `mcp_server/neuromap_mcp.py`. После перезапуска Claude Desktop в списке
+инструментов появится `neuromap` (save_file, list_chats). Если Нейрокарта на сервере, в
+`NEUROMAP_URL` укажите её HTTPS-адрес. Отзыв токена на той же странице сразу отключает сервер.
 
 ## Обновление и откат
 ```bash

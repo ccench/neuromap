@@ -11,7 +11,7 @@ SAMPLES = Path(__file__).resolve().parent.parent / "samples"
 
 
 @pytest.fixture()
-def app():
+def app(tmp_path):
     url = os.environ.get("TEST_DATABASE_URL", "sqlite://")
     app = create_app(
         {
@@ -19,6 +19,7 @@ def app():
             "SECRET_KEY": "test",
             "SQLALCHEMY_DATABASE_URI": url,
             "WTF_CSRF_ENABLED": False,
+            "FILES_DIR": str(tmp_path / "files"),
         }
     )
     with app.app_context():

@@ -7,7 +7,7 @@ RUN uv sync --locked --no-dev --no-install-project
 
 FROM python:3.13-slim
 ENV PATH=/opt/venv/bin:$PATH PYTHONUNBUFFERED=1 FLASK_APP=neuromap:create_app
-RUN useradd --create-home --uid 10001 app
+RUN useradd --create-home --uid 10001 app && mkdir -p /data/files && chown app:app /data/files
 WORKDIR /app
 COPY --from=build /opt/venv /opt/venv
 COPY neuromap ./neuromap

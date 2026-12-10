@@ -16,7 +16,13 @@ dependencies = [
 ]
 
 [dependency-groups]
-dev = ["pytest>=8", "ruff>=0.8", "playwright==1.63.0", "locust>=2.32"]
+dev = [
+    "pytest>=8",
+    "ruff>=0.8",
+    "playwright==1.63.0",
+    "locust>=2.32",
+    "mcp>=1.20,<2",
+]
 
 [tool.ruff]
 line-length = 100

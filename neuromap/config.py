@@ -13,3 +13,6 @@ class Config:
     SESSION_COOKIE_SECURE = os.environ.get("COOKIE_SECURE", "0") == "1"
     REMEMBER_COOKIE_SECURE = SESSION_COOKIE_SECURE
     WTF_CSRF_TIME_LIMIT = None
+    FILES_DIR = os.environ.get("FILES_DIR", "")  # пусто — instance/files
+    MCP_MAX_FILE = int(os.environ.get("MCP_MAX_FILE", str(10 * 1024 * 1024)))  # 10 МБ на файл
+    MCP_QUOTA = int(os.environ.get("MCP_QUOTA", str(500 * 1024 * 1024)))  # 500 МБ на пользователя

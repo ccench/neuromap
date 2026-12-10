@@ -3,6 +3,7 @@
 Приложение поднимается в потоке на SQLite: Docker и PostgreSQL не нужны.
 """
 
+import base64
 import threading
 from pathlib import Path
 
@@ -234,4 +235,41 @@ def test_timeline_lines_never_cross_cards(page, base_url):
     page.wait_for_timeout(700)
     assert page.evaluate(CARD_OVERLAPS) == []
     assert page.evaluate(EDGES_THROUGH_CARDS) == []
+    assert page.errors == []
+
+
+PNG_B64 = (
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk"
+    "+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
+)
+
+
+def test_claude_file_via_mcp_api_shows_in_graph(page, base_url):
+    _register(page, base_url, "sys9")
+    page.click("text=Подключить Claude")
+    page.click("form[action$='/connect/tokens'] button")
+    token = page.input_value("#token")
+    assert token.startswith("nm_")
+    resp = page.request.post(
+        base_url + "/api/mcp/files",
+        headers={"Authorization": f"Bearer {token}"},
+        data={
+            "filename": "chart.png",
+            "content": PNG_B64,
+            "encoding": "base64",
+            "chat_title": "Диаграмма расходов",
+            "user_request": "Нарисуй диаграмму расходов",
+        },
+    )
+    assert resp.status == 201
+    page.goto(base_url + "/graph/claude")
+    page.wait_for_selector("#cy canvas", state="attached")
+    page.click("button[data-layout=time]")
+    _wait(page, "document.getElementById('cy')._cyreg.cy.nodes(\"[sk='chat']\").length === 1")
+    _cy(page, "cy.nodes(\"[sk='chat']\")[0].emit('tap')")
+    page.click("#panel a:has-text('chart.png')")
+    page.wait_for_selector("#panel img.preview")
+    _wait(page, "document.querySelector('#panel img.preview').naturalWidth === 1")  # CSP пустил
+    href = page.get_attribute("#panel a.btn:has-text('Скачать')", "href")
+    assert page.request.get(base_url + href).body() == base64.b64decode(PNG_B64)
     assert page.errors == []

@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Подключить Claude — Нейрокарта{% endblock %}
+{% block content %}
+<h1>Подключить Claude</h1>
+<p class="lead">Подключите к Claude Desktop MCP-сервер Нейрокарты. Когда Claude создаст для вас файл, он спросит,
+  сохранить ли его сюда, и после вашего «да» файл появится на графе Claude — его можно открыть и скачать.</p>
+
+<section class="steps">
+  <h2>1. Создайте токен</h2>
+  <p class="meta">Токен — пароль для MCP-сервера. Он показывается один раз; в базе хранится только его хеш.</p>
+  {% if new_token %}
+    <div class="flash success" role="status">Новый токен (скопируйте сейчас, больше он не покажется):</div>
+    <div class="copyrow"><input type="text" readonly id="token" value="{{ new_token }}" aria-label="Токен">
+      <button type="button" class="btn" data-copy="token">Копировать</button></div>
+  {% endif %}
+  <form method="post" action="{{ url_for('files.create_token') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn {{ 'ghost' if tokens }}" type="submit">Создать токен</button>
+  </form>
+  {% if tokens %}
+  <table class="tokens">
+    <thead><tr><th>Токен</th><th>Создан</th><th>Последнее использование</th><th></th></tr></thead>
+    <tbody>
+    {% for t in tokens %}
+      <tr>
+        <td><code>{{ t.prefix }}…</code></td>
+        <td>{{ t.created_at.strftime('%d.%m.%Y %H:%M') }}</td>
+        <td>{{ t.last_used_at.strftime('%d.%m.%Y %H:%M') if t.last_used_at else '—' }}</td>
+        <td><form method="post" action="{{ url_for('files.delete_token', token_id=t.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn danger" type="submit">Отозвать</button></form></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+
+  <h2>2. Добавьте сервер в Claude Desktop</h2>
+  <p>Claude Desktop → Settings → Developer → Edit Config. В файл <code>claude_desktop_config.json</code> добавьте
+    (пути замените своими: путь к uv покажет команда <code>which uv</code>, начало пути к скрипту — команда <code>pwd</code>, выполненная в папке проекта neuromap):</p>
+  <div class="copyrow"><textarea readonly id="config" rows="14" aria-label="Конфигурация">{
+  "mcpServers": {
+    "neuromap": {
+      "command": "/полный/путь/к/uv",
+      "args": ["run", "--script", "/результат/pwd/mcp_server/neuromap_mcp.py"],
+      "env": {
+        "NEUROMAP_URL": "{{ base_url }}",
+        "NEUROMAP_TOKEN": "{{ new_token or 'вставьте_токен' }}"
+      }
+    }
+  }
+}</textarea>
+  <button type="button" class="btn ghost" data-copy="config">Копировать</button></div>
+
+  <h2>3. Перезапустите Claude Desktop</h2>
+  <p>В новом чате попросите Claude сделать файл. Claude спросит, сохранить ли его в Нейрокарту, и вызовет
+    инструмент <code>save_file</code> только после вашего согласия. Сохранённые файлы — на
+    <a href="{{ url_for('web.graph', provider='claude') }}">графе Claude</a>: у каждого чата свои запросы и файлы.</p>
+  <p class="meta">Занято файлами: {{ '%.1f' % (used / 1048576) }} МБ. Лимит одного файла — {{ config.MCP_MAX_FILE // 1048576 }} МБ.
+    Двоичные файлы (xlsx, pdf, картинки) Claude передаёт в base64 — это медленно, поэтому удобно для файлов до нескольких сотен КБ.
+    Файл с вашего компьютера можно передать любого размера до лимита — через путь к нему.</p>
+</section>
+<script src="{{ url_for('static', filename='connect.js') }}"></script>
+{% endblock %}

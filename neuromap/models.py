@@ -25,6 +25,9 @@ class User(UserMixin, db.Model):
     sources = db.relationship(
         "Source", backref="user", cascade="all, delete-orphan", passive_deletes=True
     )
+    tokens = db.relationship(
+        "ApiToken", backref="user", cascade="all, delete-orphan", passive_deletes=True
+    )
 
     def set_password(self, password: str) -> None:
         self.password_hash = generate_password_hash(password)
@@ -119,6 +122,24 @@ class Attachment(db.Model):
     origin = db.Column(db.String(16), nullable=False, default="user", server_default="user")
     message_position = db.Column(db.Integer)  # к какому сообщению чата относится файл
     content = db.Column(db.Text)
+    # файл, присланный из Claude через MCP: байты лежат на диске (FILES_DIR), в БД — путь
+    storage_path = db.Column(db.String(255))
+    sha256 = db.Column(db.String(64))
+    created_at = db.Column(db.DateTime(timezone=True))
+
+
+class ApiToken(db.Model):
+    """Личный токен для MCP-сервера; в БД хранится только SHA-256 токена."""
+
+    __tablename__ = "api_tokens"
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(
+        db.Integer, db.ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    token_hash = db.Column(db.String(64), unique=True, nullable=False)
+    prefix = db.Column(db.String(12), nullable=False)  # начало токена — для списка
+    created_at = db.Column(db.DateTime(timezone=True), nullable=False, default=utcnow)
+    last_used_at = db.Column(db.DateTime(timezone=True))
 
 
 class ImportLog(db.Model):

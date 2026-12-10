@@ -35,7 +35,7 @@ jobs:
       - name: Ruff
         run: uv run ruff check . && uv run ruff format --check .
       - name: Bandit
-        run: uvx bandit -q -r neuromap
+        run: uvx bandit -q -r neuromap mcp_server
       - name: Миграции на PostgreSQL
         env:
           DATABASE_URL: ${{ env.TEST_DATABASE_URL }}
