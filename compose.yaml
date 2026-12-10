@@ -1,0 +1,44 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: neuromap
+      POSTGRES_DB: neuromap
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?задайте POSTGRES_PASSWORD в .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U neuromap -d neuromap"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  migrate:
+    image: ${NEUROMAP_IMAGE:-neuromap:dev}
+    build: .
+    command: ["migrate"]
+    environment: &appenv
+      SECRET_KEY: ${SECRET_KEY:?задайте SECRET_KEY в .env}
+      DATABASE_URL: postgresql+psycopg://neuromap:${POSTGRES_PASSWORD}@db:5432/neuromap
+      COOKIE_SECURE: ${COOKIE_SECURE:-0}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  app:
+    image: ${NEUROMAP_IMAGE:-neuromap:dev}
+    environment: *appenv
+    ports:
+      - "127.0.0.1:8000:8000"
+    tmpfs:
+      - /tmp
+    read_only: true
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+volumes:
+  pgdata:
