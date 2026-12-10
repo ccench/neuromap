@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Вход — Нейрокарта{% endblock %}
+{% block content %}
+<form class="auth" method="post">
+  <h1>Вход</h1>
+  <p class="lead">Карта ваших чатов с нейросетями.</p>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label for="username">Логин</label>
+  <input id="username" name="username" value="{{ username or '' }}" autocomplete="username" required>
+  <label for="password">Пароль</label>
+  <input id="password" name="password" type="password" autocomplete="current-password" required>
+  <button class="btn" type="submit">Войти</button>
+  <p class="meta">Нет аккаунта? <a href="{{ url_for('auth.register') }}">Зарегистрироваться</a></p>
+</form>
+{% endblock %}

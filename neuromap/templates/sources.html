@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Мои нейросети — Нейрокарта{% endblock %}
+{% block content %}
+<h1>Мои нейросети</h1>
+<p class="lead">Загрузите выгрузку чатов — Нейрокарта построит граф тем, чатов и файлов.</p>
+<section class="sources">
+{% for r in rows %}
+  <div class="source" data-provider="{{ r.key }}">
+    <div class="tag">{{ {'chatgpt': 'GPT', 'claude': 'CL', 'deepseek': 'DS'}[r.key] }}</div>
+    <div>
+      <h2>{{ r.name }}
+        {% if r.src and r.stats.chats %}<span class="status on">подключена</span>{% else %}<span class="status">не подключена</span>{% endif %}
+      </h2>
+      <div class="meta">
+        {% if r.src and r.stats.chats %}
+          {{ r.stats.chats }} чатов · {{ r.stats.files }} файлов · {{ r.stats.topics }} тем · загружено {{ r.src.last_import_at.strftime('%d.%m.%Y %H:%M') }} UTC
+        {% else %}нет данных{% endif %}
+      </div>
+      <details class="help"><summary>Как получить выгрузку</summary>{{ r.help }}</details>
+    </div>
+    <div class="actions">
+      {% if r.src and r.stats.chats %}
+        <a class="btn" href="{{ url_for('web.graph', provider=r.key) }}">Открыть граф</a>
+      {% endif %}
+      <form class="upload" method="post" enctype="multipart/form-data" action="{{ url_for('web.upload', provider=r.key) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="file" name="file" accept=".zip,.json" aria-label="Выгрузка {{ r.name }}" required>
+        <button class="btn {{ 'ghost' if r.src and r.stats.chats }}" type="submit">{{ 'Обновить' if r.src and r.stats.chats else 'Загрузить' }}</button>
+      </form>
+      {% if r.src and r.stats.chats %}
+        <form method="post" action="{{ url_for('web.delete', provider=r.key) }}" class="confirm" data-confirm="Удалить все данные {{ r.name }}?">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn danger" type="submit">Удалить</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+{% endfor %}
+</section>
+<script src="{{ url_for('static', filename='sources.js') }}"></script>
+{% endblock %}

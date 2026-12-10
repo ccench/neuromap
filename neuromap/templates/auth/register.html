@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Регистрация — Нейрокарта{% endblock %}
+{% block content %}
+<form class="auth" method="post">
+  <h1>Регистрация</h1>
+  <p class="lead">Данные хранятся только на этом сервере.</p>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label for="username">Логин</label>
+  <input id="username" name="username" value="{{ username or '' }}" autocomplete="username" required>
+  <label for="password">Пароль (от 8 символов)</label>
+  <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required>
+  <label for="password2">Повторите пароль</label>
+  <input id="password2" name="password2" type="password" autocomplete="new-password" minlength="8" required>
+  <button class="btn" type="submit">Создать аккаунт</button>
+  <p class="meta">Уже есть аккаунт? <a href="{{ url_for('auth.login') }}">Войти</a></p>
+</form>
+{% endblock %}

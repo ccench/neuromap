@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ provider_name }} — граф — Нейрокарта{% endblock %}
+{% block nav_extra %}<a class="active" href="#">{{ provider_name }}</a>{% endblock %}
+{% block body %}
+<div class="graph-page" data-provider="{{ provider }}">
+  <div class="graph-wrap">
+    <div class="toolbar">
+      <div class="seg" role="group" aria-label="Раскладка">
+        <button type="button" data-layout="net" aria-pressed="true">Сеть</button>
+        <button type="button" data-layout="tree" aria-pressed="false">Дерево</button>
+        <button type="button" data-layout="time" aria-pressed="false">Хронология</button>
+      </div>
+      <input type="search" id="q" placeholder="Поиск по чатам и файлам" aria-label="Поиск">
+      <input type="month" id="from" aria-label="С месяца"> <input type="month" id="to" aria-label="По месяц">
+      <label class="chk"><input type="checkbox" id="files" checked> файлы</label>
+      <button type="button" class="btn ghost" id="fit">Вписать</button>
+    </div>
+    <div id="cy" aria-label="Граф чатов"></div>
+    <div class="legend">
+      <span class="provider">Нейросеть</span><span class="topic">Тема</span><span class="month">Месяц</span>
+      <span class="chat">Чат</span><span class="file">Файл</span>
+    </div>
+  </div>
+  <aside class="panel" id="panel" aria-live="polite">
+    <div class="kind">подсказка</div>
+    <h2>Нажмите на узел</h2>
+    <p class="empty">Чат — откроется карточка с датами, началом переписки и файлами. Тема или файл — подсветятся связанные чаты.</p>
+  </aside>
+</div>
+<script src="{{ url_for('static', filename='cytoscape.min.js') }}"></script>
+<script src="{{ url_for('static', filename='graph.js') }}"></script>
+{% endblock %}
