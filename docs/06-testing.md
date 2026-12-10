@@ -23,7 +23,7 @@
 | F6 DeepSeek / универсальный | test_generic_deepseek_api_shape_and_hash_id, test_generic_skips_empty_chats, test_deepseek_and_claude_import |
 | F7 Повторная загрузка | test_upload_sources_and_reupload_without_duplicates |
 | F8 Темы | test_cluster_edge_cases, test_cluster_separates_obvious_topics, test_cluster_is_deterministic |
-| F9 Граф | test_graph_by_topic_shared_file_links_chats, test_graph_by_month_and_date_filter, test_layouts_search_and_filters (system), test_scheme_steps_without_overlaps (system: все шаги схемы, карточки не пересекаются), test_tree_api_subtopics_and_counts, test_labels_never_overlap (system: ни одна пара подписей не пересекается — общий вид, три развёрнутых чата, отдаление, приближение, хронология) |
+| F9 Граф | test_graph_by_topic_shared_file_links_chats, test_graph_by_month_and_date_filter, test_layouts_search_and_filters (system), test_scheme_steps_without_overlaps (system: все шаги схемы, карточки не пересекаются), test_tree_api_subtopics_and_counts, test_timeline_lines_never_cross_cards (system: в хронологии карточки не пересекаются и ни один отрезок линии не проходит через чужую карточку — общий вид и раскрытый чат) |
 | F10 Чат по клику | test_graph_api_and_chat_card, test_upload_and_graph_main_scenario (system: ветви по промптам, промпт, окно чтения) |
 | F11 Поиск и фильтры | test_graph_by_month_and_date_filter, test_layouts_search_and_filters (system) |
 | F12 Удаление и изоляция | test_delete_cascades, test_foreign_chat_is_404 |
@@ -71,10 +71,19 @@ uv run pytest -m system  → 7 passed
    добавляется, только если его нет в названии.
 
 7. **Подписи на графе могли перекрываться** при отдалении. Размер шрифта теперь ограничен
-   расстоянием между соседними листьями; проверяется тестом test_labels_never_overlap.
+   расстоянием между соседними листьями. Позже режим «Дерево» убран (промпт 19), проверку
+   заменил test_timeline_lines_never_cross_cards.
 
 8. **Гонка при быстром переключении режимов:** запоздавший ответ прежнего режима подменял граф.
    Ответы теперь нумеруются, устаревшие отбрасываются (поймано системным тестом).
+
+9. **В хронологии линии шли через центры карточек** (изломанная «taxi»-линия срезала угол).
+   Скобка собрана из прямых отрезков через невидимые точки-развилки: вертикаль слева от
+   столбца и короткий горизонтальный отвод к каждой карточке.
+10. **На старой базе разработчика карточки показывали «0 промптов».** Чаты, загруженные
+   ранними версиями, остались без сообщений. Текущий импорт (новый, повторный, с обновлением)
+   это не воспроизводит; базу пересоздали. Заодно перекластеризация стала детерминированной
+   (чаты сортируются по id), иначе повторная загрузка тех же данных давала 6 или 7 тем.
 
 ## Приёмочный чек-лист (заполняет человек)
 - [ ] Зарегистрироваться и войти

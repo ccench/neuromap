@@ -14,6 +14,8 @@
   var labelsCanvas = document.getElementById("labels");
   var reader = document.getElementById("reader");
   var state = { layout: "scheme", group: "topic" };
+  // «Схема» и «Хронология» — карточки с рассчитанной раскладкой (общий движок)
+  function cardMode() { return state.layout === "scheme" || state.layout === "time"; }
   var cy = null;
   var expanded = {};      // id чата → данные чата (развёрнут в ветки)
   var chatCache = {};     // id чата → данные /api/chat
@@ -46,7 +48,7 @@
     for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
     return ((h >>> 0) % 1000) / 1000;
   }
-  function showFiles() { return document.getElementById("files").checked; }
+  function showFiles() { var f = document.getElementById("files"); return !f || f.checked; }
 
   // ---------- стили Cytoscape: точки и тонкие ветви, подписи рисуем сами ----------
   function styles() {
@@ -103,7 +105,7 @@
   var loadSeq = 0;  // номер загрузки: ответ для режима, который уже сменили, отбрасывается
   function load() {
     var seq = ++loadSeq;
-    if (state.layout === "scheme") return loadScheme(seq);
+    if (cardMode()) return loadScheme(seq);
     var crumbs = document.getElementById("crumbs");
     if (crumbs) crumbs.hidden = true;
     setBand();
@@ -738,7 +740,7 @@
   function drawLabels() {
     var ctx = sizeCanvas(labelsCanvas);
     labelBoxes.length = 0;
-    if (!cy || state.layout === "board" || state.layout === "scheme") return;  // текст внутри карточек
+    if (!cy || state.layout === "board" || cardMode()) return;  // текст внутри карточек
     var ink = css("--ink"), muted = css("--muted");
     var tree = state.layout === "tree";
     var z = cy.zoom();
@@ -1006,7 +1008,7 @@
       ].forEach(function (p) { dl.appendChild(el("dt", null, p[0])); dl.appendChild(el("dd", null, p[1])); });
       var actions = el("div", "panel-actions");
       actions.appendChild(button("Читать чат", "", function () { openReader(id); }));
-      if (state.layout !== "scheme") {
+      if (!cardMode()) {
         actions.appendChild(button(expanded[id] ? "Свернуть ветки" : "Развернуть ветки", "ghost", function () {
           toggleChat(id).then(function () { showChat(id); });
         }));
@@ -1046,7 +1048,7 @@
       var parts = [el("div", "kind", "промпт " + (i + 1) + " из " + exchanges(c).length), el("h2", null, short(c.title, 80))];
       var actions = el("div", "panel-actions");
       actions.appendChild(button("Читать чат", "", function () { openReader(chatId, i); }));
-      actions.appendChild(button("К чату", "ghost", function () { if (state.layout === "scheme") showChat(chatId); else onTap(cy.$id("c:" + chatId)); }));
+      actions.appendChild(button("К чату", "ghost", function () { if (cardMode()) showChat(chatId); else onTap(cy.$id("c:" + chatId)); }));
       parts.push(actions);
       if (ex.prompt) parts.push(messageBlock(ex.prompt, "вы"));
       ex.answers.forEach(function (a) { parts.push(messageBlock(a, c.provider)); });
@@ -1090,6 +1092,7 @@
 
   // ---------- легенда ----------
   var LEGEND = {
+    time: [["sw provider", "Нейросеть"], ["sw topic", "Месяц"], ["sw chat", "Чат"], ["sw prompt", "Промпт"]],
     scheme: [["sw provider", "Нейросеть"], ["sw topic", "Тема"], ["sw chat", "Подтема / чат"], ["sw prompt", "Промпты и файлы чата"],
              ["sw badge", "Число чатов / файлов"]],
     board: [["sw provider", "Нейросеть"], ["sw topic", "Тема"], ["sw chat", "Чат"], ["sw prompt", "Промпт"],
@@ -1099,8 +1102,8 @@
   };
   function renderLegend() {
     var box = document.querySelector(".legend");
-    var rows = LEGEND[state.layout === "scheme" ? "scheme" : state.layout === "board" ? "board" : "tree"];
-    box.classList.toggle("swatches", state.layout === "board" || state.layout === "scheme");
+    var rows = LEGEND[LEGEND[state.layout] ? state.layout : "tree"];
+    box.classList.toggle("swatches", state.layout === "board" || cardMode());
     box.replaceChildren.apply(box, rows.map(function (r) { return el("span", r[0], r[1]); }));
   }
 
@@ -1172,6 +1175,7 @@
       { selector: "edge[dir='auto']", style: { "taxi-turn": "45%" } },
       { selector: "edge.near", style: { "taxi-turn": -46 } },
       { selector: "edge.straight", style: { "curve-style": "straight" } },
+      { selector: "edge.bracket", style: { "taxi-turn": 0, "taxi-turn-min-distance": 0, "source-endpoint": "0 0" } },
       { selector: "node[sk='junction']", style: { "width": 1, "height": 1, "padding": 0, "opacity": 0, "events": "no", "label": "" } },  // излом у самых карточек, ниже всего, что над ними
       { selector: "edge.faded", style: { "line-style": "dashed", "line-color": "rgba(237,237,237,.25)", "width": 1 } },
       { selector: "edge.dot", style: { "source-arrow-shape": "circle", "target-arrow-shape": "circle",
@@ -1217,7 +1221,103 @@
   }
 
   // желаемый набор карточек и связей для текущего пути
+  // хронология: месяцы по дате создания чатов
+  var MONTHS_RU = ["январь", "февраль", "март", "апрель", "май", "июнь", "июль", "август", "сентябрь", "октябрь", "ноябрь", "декабрь"];
+  function allChats() {
+    var out = [];
+    tree.topics.forEach(function (t) { subsOf(t).forEach(function (s) { out = out.concat(s.chats); }); });
+    return out;
+  }
+  function monthsOf() {
+    var map = {};
+    allChats().forEach(function (c) {
+      var k = c.created_at ? c.created_at.slice(0, 7) : "~";
+      (map[k] = map[k] || []).push(c);
+    });
+    return Object.keys(map).sort().map(function (k) {
+      var chats = map[k].sort(function (a, b) { return (a.created_at || "") < (b.created_at || "") ? -1 : 1; });
+      var label = k === "~" ? "без даты" : MONTHS_RU[Number(k.slice(5, 7)) - 1] + " " + k.slice(0, 4);
+      return { key: k, label: label, chats: chats };
+    });
+  }
+
+  function wantedTime(chatData) {
+    var nodes = [], edges = [];
+    function N(id, sk, text, extra) { var d = { id: id, sk: sk, text: text }; for (var k in extra || {}) d[k] = extra[k]; nodes.push(d); }
+    function E(a, b, dir, cls) { edges.push({ id: "e:" + a + ">" + b, source: a, target: b, dir: dir || "auto", cls: cls || "" }); }
+    var p = tree.provider;
+    N("prov", "prov", p.label.toUpperCase() + "\n" + plural(p.count, "чат", "чата", "чатов"));
+    monthsOf().forEach(function (m) {
+      N("mo:" + m.key, "topic", m.label + "\n" + plural(m.chats.length, "чат", "чата", "чатов"), { mkey: m.key });
+      E("prov", "mo:" + m.key, "downward", "near");
+      N("a:" + m.key, "junction", "", {});  // точка под месяцем: отсюда вертикальная «скобка» к чатам
+      E("mo:" + m.key, "a:" + m.key, "downward", "straight");
+      var prev = "a:" + m.key;
+      m.chats.forEach(function (c) {
+        var on = path.chat === c.id;
+        var d = c.created_at ? new Date(c.created_at).toLocaleDateString("ru-RU", { day: "2-digit", month: "2-digit" }) : "—";
+        N("c:" + c.id, "chat", short(c.title, 60) + "\n" + d + " · " + plural(c.prompts, "промпт", "промпта", "промптов") +
+          " · " + plural(c.files, "файл", "файла", "файлов"), { cid: c.id, on: on });
+        // «скобка» из прямых отрезков: точка на вертикали слева → короткий отвод вправо к карточке
+        N("j:" + c.id, "junction", "", {});
+        E(prev, "j:" + c.id, "downward", "straight");
+        E("j:" + c.id, "c:" + c.id, "rightward", "straight");
+        prev = "j:" + c.id;
+        if (on && chatData) {
+          N("ac:" + c.id, "junction", "", {});
+          E("c:" + c.id, "ac:" + c.id, "downward", "straight");
+          var pprev = "ac:" + c.id;
+          exchanges(chatData).forEach(function (ex, i) {
+            var files = exchangeFiles(ex), txt = ex.prompt ? ex.prompt.text : (ex.answers[0] ? ex.answers[0].text : "");
+            N("p:" + i, "prompt", "Промпт " + (i + 1) + " · " + plural(files.length, "файл", "файла", "файлов") + "\n" +
+              (short(txt, 60) || "(только файлы)"), { idx: i });
+            N("jp:" + i, "junction", "", {});
+            E(pprev, "jp:" + i, "downward", "straight");
+            E("jp:" + i, "p:" + i, "rightward", "straight");
+            pprev = "jp:" + i;
+          });
+        }
+      });
+    });
+    return { nodes: nodes, edges: edges };
+  }
+
+  // столбец на месяц; в столбце — карточки чатов друг под другом, у развёрнутого — промпты с отступом.
+  // Линии: от месяца вниз по «скобке» (слева от карточек) и короткий отвод вправо к каждой карточке.
+  function timePositions(chatData) {
+    var pos = {}, size = function (id) { var n = cy.$id(id); return { w: n.outerWidth(), h: n.outerHeight() }; };
+    var months = monthsOf(), COLW = 450, IND = 26, GAP = 12;
+    var x0 = -((months.length - 1) * COLW) / 2, monthTop = 0, maxH = 0;
+    months.forEach(function (m) { maxH = Math.max(maxH, size("mo:" + m.key).h); });
+    pos["prov"] = { x: 0, y: monthTop - 150 };
+    months.forEach(function (m, i) {
+      var mx = x0 + i * COLW, ms = size("mo:" + m.key);
+      pos["mo:" + m.key] = { x: mx, y: monthTop + maxH / 2 };
+      var spine = mx, y = monthTop + maxH / 2 + ms.h / 2 + 18;
+      pos["a:" + m.key] = { x: spine, y: monthTop + maxH / 2 + ms.h / 2 + 2 };
+      m.chats.forEach(function (c) {
+        var cs = size("c:" + c.id), cx = spine + IND + cs.w / 2;
+        pos["c:" + c.id] = { x: cx, y: y + cs.h / 2 };
+        pos["j:" + c.id] = { x: spine, y: y + cs.h / 2 };
+        y += cs.h + GAP;
+        if (path.chat === c.id && chatData) {
+          var sub = cx - cs.w / 2 + IND;  // своя «скобка» промптов — внутри левого края карточки чата
+          pos["ac:" + c.id] = { x: sub, y: y - GAP - 1 };  // у нижнего края карточки чата
+          exchanges(chatData).forEach(function (_, k) {
+            var ps = size("p:" + k);
+            pos["p:" + k] = { x: sub + IND + ps.w / 2, y: y + ps.h / 2 };
+            pos["jp:" + k] = { x: sub, y: y + ps.h / 2 };
+            y += ps.h + 8;
+          });
+          y += 10;
+        }
+      });
+    });
+    return pos;
+  }
+
   function wanted(chatData) {
+    if (state.layout === "time") return wantedTime(chatData);
     var nodes = [], edges = [];
     function N(id, sk, text, extra) { var d = { id: id, sk: sk, text: text }; for (var k in extra || {}) d[k] = extra[k]; nodes.push(d); }
     function E(a, b, dir, cls) { edges.push({ id: "e:" + a + ">" + b, source: a, target: b, dir: dir || "auto", cls: cls || "" }); }
@@ -1267,6 +1367,7 @@
 
   // размеры карточек → координаты; уровни — столбцы и ряды с зазорами, без пересечений
   function schemePositions(chatData) {
+    if (state.layout === "time") return timePositions(chatData);
     var pos = {}, GAP = 22, size = function (id) { var n = cy.$id(id); return { w: n.outerWidth(), h: n.outerHeight() }; };
     var tops = tree.topics;
     if (!path.topic) {  // шаги 1–2: темы по кругу на равных расстояниях
@@ -1391,6 +1492,13 @@
   // камера: показать текущий уровень целиком (то, что только что раскрылось, и путь к нему)
   function schemeCamera(instant) {
     var focusSet = cy.nodes();
+    if (state.layout === "time") {
+      if (path.chat) focusSet = cy.$id("c:" + path.chat).union(cy.nodes("[sk='prompt']"));
+      var lg0 = document.querySelector(".legend");
+      var v0 = viewFor(focusSet.boundingBox(), function () { return 20; }, 1.0, lg0 && lg0.offsetParent ? lg0.offsetWidth + 16 : 0);
+      if (instant) cy.viewport(v0); else cy.animate(v0, { duration: 350 });
+      return;
+    }
     if (path.chat) focusSet = cy.nodes("[sk='prompt'],[sk='badge'][idx >= 0]").union(cy.$id("c:" + path.chat)).union(cy.$id("m:" + path.chat));
     else if (path.sub !== null || (path.topic && !topicById(path.topic).subtopics.length)) focusSet = cy.nodes("[sk='chat'],[sk='meta'],[sk='sub'],[sk='topic'].on");
     else if (path.topic) focusSet = cy.nodes("[sk='prov'],[sk='topic'].on,[sk='sub'],[sk='badge']");
@@ -1408,6 +1516,22 @@
 
   function schemeTap(node) {
     var sk = node.data("sk");
+    if (state.layout === "time") {
+      if (sk === "prov") { go({ chat: null }); showOverviewScheme(); return; }
+      if (sk === "topic") {
+        var m = monthsOf().filter(function (x) { return x.key === node.data("mkey"); })[0];
+        panel.replaceChildren(el("div", "kind", "месяц"), el("h2", null, m.label),
+          el("p", "meta", plural(m.chats.length, "чат", "чата", "чатов")), el("h3", null, "Чаты"), chatLinks(m.chats));
+        return;
+      }
+      if (sk === "chat") {
+        var id = node.data("cid");
+        if (path.chat === id) { go({ chat: null }); return; }
+        go({ chat: id }); showChat(id); return;
+      }
+      if (sk === "prompt") showExchange(path.chat, node.data("idx"));
+      return;
+    }
     if (sk === "prov") { go({ topic: null, sub: null, chat: null }); showOverviewScheme(); return; }
     if (sk === "topic") {
       var tid = node.data("tid");
@@ -1433,7 +1557,9 @@
     var p = tree.provider;
     panel.replaceChildren(el("div", "kind", "нейросеть"), el("h2", null, p.label),
       el("p", "meta", plural(p.count, "чат", "чата", "чатов") + " · " + plural(tree.topics.length, "тема", "темы", "тем")),
-      el("p", "empty", "Нажмите на тему — она раскроется на подтемы. Число в кружке — сколько в подтеме чатов."));
+      el("p", "empty", state.layout === "time"
+        ? "Месяцы идут слева направо, чаты месяца — сверху вниз по датам. Нажмите на чат — под ним появятся его промпты."
+        : "Нажмите на тему — она раскроется на подтемы. Число в кружке — сколько в подтеме чатов."));
   }
 
   function chatLinks(chats) {
@@ -1488,6 +1614,7 @@
   }
 
   function navigateToChat(chatId) {
+    if (state.layout === "time") { go({ chat: chatId }); showChat(chatId); return; }
     for (var i = 0; i < tree.topics.length; i++) {
       var t = tree.topics[i], subs = subsOf(t);
       for (var j = 0; j < subs.length; j++) {
@@ -1552,7 +1679,7 @@
   // ---------- поиск, фильтры, режимы ----------
   function search() {
     if (!cy) return null;
-    if (state.layout === "scheme") return schemeSearch();
+    if (cardMode()) return schemeSearch();
     var q = document.getElementById("q").value.trim().toLowerCase();
     cy.nodes().removeClass("hit");
     if (!q) { clearFocus(); return null; }
@@ -1575,27 +1702,30 @@
       var was = state.layout;
       state.layout = b.dataset.layout;
       var group = state.layout === "time" ? "month" : "topic";
-      if (state.layout === "scheme" || was === "scheme" || group !== state.group) { state.group = group; load(); }
+      if (cardMode() || was === "scheme" || was === "time" || group !== state.group) {
+        path = { topic: null, sub: null, chat: null };
+        state.group = group; load(); if (tree) showOverviewScheme();
+      }
       else runLayout(true);
     });
   });
   document.getElementById("q").addEventListener("input", search);
   document.getElementById("q").addEventListener("keydown", function (e) {
-    if (e.key === "Enter") { var h = search(); if (h && h.length && state.layout !== "scheme") focusView(h); }
+    if (e.key === "Enter") { var h = search(); if (h && h.length && !cardMode()) focusView(h); }
   });
-  document.getElementById("files").addEventListener("change", function () { if (state.layout !== "scheme") runLayout(false); });
+  
   document.getElementById("from").addEventListener("change", load);
   document.getElementById("to").addEventListener("change", load);
   document.getElementById("fit").addEventListener("click", function () {
-    if (state.layout === "scheme") { var lg = document.querySelector(".legend"); cy.animate(viewFor(cy.nodes().boundingBox(), function () { return 20; }, 1.15, lg && lg.offsetParent ? lg.offsetWidth + 16 : 0), { duration: 300 }); }
+    if (cardMode()) { var lg = document.querySelector(".legend"); cy.animate(viewFor(cy.nodes().boundingBox(), function () { return 20; }, 1.15, lg && lg.offsetParent ? lg.offsetWidth + 16 : 0), { duration: 300 }); }
     else fitAll(true);
   });
   document.getElementById("collapse").addEventListener("click", function () {
-    if (state.layout === "scheme") { go({ topic: null, sub: null, chat: null }); showOverviewScheme(); return; }
+    if (cardMode()) { go({ topic: null, sub: null, chat: null }); showOverviewScheme(); return; }
     Object.keys(expanded).forEach(function (id) { delete expanded[id]; removeBranches(id); });
     runLayout(true);
   });
-  document.addEventListener("themechange", function () { if (cy) { cy.style(state.layout === "scheme" ? schemeStyles() : styles()); redraw(); } });
+  document.addEventListener("themechange", function () { if (cy) { cy.style(cardMode() ? schemeStyles() : styles()); redraw(); } });
   window.addEventListener("resize", function () { if (cy) { cy.resize(); redraw(); } setBand(); });
   window.__neuromapView = function () { return { zoom: cy.zoom(), layout: state.layout }; };
   load();

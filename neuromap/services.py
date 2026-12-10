@@ -103,7 +103,7 @@ def import_conversations(
 
 def recluster(source: Source) -> int:
     """Пересчитывает темы источника; возвращает число тем."""
-    convs = list(source.conversations)
+    convs = sorted(source.conversations, key=lambda c: c.id)
     for c in convs:
         c.topic_id = None
         c.subtopic_id = None

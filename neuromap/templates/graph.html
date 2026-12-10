@@ -7,12 +7,10 @@
     <div class="toolbar">
       <div class="seg" role="group" aria-label="Раскладка">
         <button type="button" data-layout="scheme" aria-pressed="true">Схема</button>
-        <button type="button" data-layout="tree" aria-pressed="false">Дерево</button>
         <button type="button" data-layout="time" aria-pressed="false">Хронология</button>
       </div>
       <input type="search" id="q" placeholder="Поиск по чатам, промптам, файлам" aria-label="Поиск">
       <input type="month" id="from" aria-label="С месяца"> <input type="month" id="to" aria-label="По месяц">
-      <label class="chk"><input type="checkbox" id="files" checked> файлы</label>
       <button type="button" class="btn ghost" id="collapse">Свернуть</button>
       <button type="button" class="btn ghost" id="fit">Вписать</button>
     </div>
@@ -27,8 +25,8 @@
   </div>
   <aside class="panel" id="panel" aria-live="polite">
     <div class="kind">подсказка</div>
-    <h2>Нажмите на тему</h2>
-    <p class="empty">Тема раскроется на подтемы, подтема — на чаты, чат — на промпты. Число в кружке — сколько там чатов или файлов. Нажмите на промпт, чтобы прочитать запрос и ответ. Колесо мыши — масштаб.</p>
+    <h2>Как читать карту</h2>
+    <p class="empty">Тема раскроется на подтемы, подтема — на чаты, чат — на промпты. Число в кружке — сколько там чатов или файлов. Нажмите на промпт, чтобы прочитать запрос и ответ. В «Хронологии» чаты разложены по месяцам. Колесо мыши — масштаб.</p>
   </aside>
 </div>
 <dialog id="reader" class="reader" aria-label="Чтение чата">
